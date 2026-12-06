@@ -19,15 +19,10 @@ export class MenuItem extends Disableable(InternalsAttached(LitElement)) {
 
   static override styles = [hiddenStyles];
 
-  // Accessibility tools, particularly Narrator, only fires `click` event on
-  // elements that have listeners for them.
-  // #handleDummy() {}
-  // TODO: test if it is still needed after items being directly focused
   constructor() {
     super();
     this[internals].role = 'menuitem';
-    this[updateInternals]?.();
-    // if (!isServer) this.addEventListener('click', this.#handleDummy);
+    this[updateInternals]();
   }
 
   override connectedCallback() {
@@ -61,7 +56,8 @@ export class MenuItem extends Disableable(InternalsAttached(LitElement)) {
   openSubmenu(focus = true) {
     const submenu = this.$submenu;
     if (!submenu) return;
-    submenu.align = 'right-start';
+    submenu.align = isRTL(this) ? 'left-start' : 'right-start';
+    submenu.offset = 4;
     submenu.attach(this);
     if (focus && submenu.open) submenu.$menu?.focusFirstItem();
     else if (focus) submenu.show();
