@@ -1,0 +1,65 @@
+:host {
+  --_height: 32px;
+  --_border-radius: 12px;
+  --_padding-inline: 16px;
+  --md-focus-ring-shape: var(--_border-radius);
+  align-items: center;
+  border-radius: var(--_border-radius);
+  box-sizing: border-box;
+  cursor: pointer;
+  display: inline-flex;
+  flex-shrink: 0;
+  font: var(--md-sys-typography-label-large);
+  block-size: var(--_height);
+  outline: 0;
+  padding-inline: var(--_padding-inline);
+  position: relative;
+  transition:
+    border-radius var(--md-sys-motion-spatial-fast-duration)
+      var(--md-sys-motion-spatial-fast),
+    box-shadow var(--md-sys-motion-effects-default-duration)
+      var(--md-sys-motion-effects-default),
+    background-color var(--md-sys-motion-effects-fast-duration)
+      var(--md-sys-motion-effects-fast),
+    color var(--md-sys-motion-effects-fast-duration)
+      var(--md-sys-motion-effects-fast);
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+  vertical-align: top;
+}
+
+:host([notransition]) {
+  transition: none !important;
+}
+md-ripple,
+md-focus-ring {
+  position: absolute;
+} /* Since they're not SSR'd and buttons use `gap`, it's necessary to write
+     this to maintain the layout during SSR'd loading. */
+
+:host(:not([elevated],:state(checked))) {
+  --md-focus-ring-outward-offset: 3px;
+  color: var(--md-sys-color-on-surface-variant);
+  border: 1px solid var(--md-sys-color-outline-variant);
+  padding-inline: calc(var(--_padding-inline) - 1px);
+
+  md-ripple {
+    inset: -1px;
+  }
+}
+:host([elevated]) {
+  background-color: var(--md-sys-color-surface-container-low);
+  box-shadow: var(--md-sys-elevation-shadow-1);
+}
+
+:host(:state(checked)) {
+  --_border-radius: 16px;
+  background-color: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+}
+
+:host(:active),
+:host(:state(active)) {
+  --_border-radius: 8px;
+}
