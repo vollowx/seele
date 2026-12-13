@@ -1,3 +1,7 @@
+---
+title: ProgressBar class - seele/base
+---
+
 # `ProgressBar`
 
 - Mixes [`InternalsAttached`](./20-InternalsAttached.md)

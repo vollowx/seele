@@ -1,3 +1,7 @@
+---
+title: InternalsAttached mixin - seele/base
+---
+
 # `InternalsAttached`
 
 - Accepts classes based on [`LitElement`](lit-ele)

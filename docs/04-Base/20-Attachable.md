@@ -1,3 +1,7 @@
+---
+title: Attachable mixin - seele/base
+---
+
 # `Attachable`
 
 - Accepts classes based on [`LitElement`](lit-ele)

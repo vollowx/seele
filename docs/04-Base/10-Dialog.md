@@ -1,3 +1,7 @@
+---
+title: Dialog class - seele/base
+---
+
 # `Dialog`
 
 The dialog is always a modal dialog. Calling `show()` auto-focuses the first

@@ -1,3 +1,7 @@
+---
+title: Input class - seele/base
+---
+
 # `Input`
 
 - Mixes [`InternalsAttached`](./20-InternalsAttached.md)

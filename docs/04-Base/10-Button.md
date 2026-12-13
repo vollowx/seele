@@ -1,3 +1,7 @@
+---
+title: Button class - seele/base
+---
+
 # `Button`
 
 - Mixes [`InternalsAttached`](./20-InternalsAttached.md)

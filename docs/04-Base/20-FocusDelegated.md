@@ -1,3 +1,7 @@
+---
+title: FocusDelegated mixin - seele/base
+---
+
 # `FocusDelegated`
 
 - Accepts classes based on [`LitElement`](lit-ele)

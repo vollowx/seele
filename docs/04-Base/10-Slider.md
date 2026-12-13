@@ -1,3 +1,7 @@
+---
+title: Slider class - seele/base
+---
+
 # `Slider`
 
 - Mixes [`InternalsAttached`](./20-InternalsAttached.md)

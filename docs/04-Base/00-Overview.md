@@ -35,8 +35,13 @@ Others:
 
 ## Mixins
 
+Core mixins:
+
 - [Attachable](./20-Attachable.md)
-- [ButtonToggleMixin](./20-ButtonToggleMixin.md)
 - [FocusDelegated](./20-FocusDelegated.md)
 - [FormAssociated](./20-FormAssociated.md)
 - [InternalsAttached](./20-InternalsAttached.md)
+
+Other mixins:
+
+- [ButtonToggleMixin](./20-ButtonToggleMixin.md)

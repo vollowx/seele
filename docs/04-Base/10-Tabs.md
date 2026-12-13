@@ -1,3 +1,7 @@
+---
+title: Tabs class - seele/base
+---
+
 # `Tabs`
 
 ## CSS Parts

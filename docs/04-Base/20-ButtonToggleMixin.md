@@ -1,3 +1,7 @@
+---
+title: ButtonToggleMixin mixin - seele/base
+---
+
 # `ButtonToggleMixin`
 
 - Accepts classes that are based on [`Button`](./10-Button.md)

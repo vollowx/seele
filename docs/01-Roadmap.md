@@ -30,7 +30,7 @@ Tooltip          | Done
 Components                         | Functionality | Style
 ---                                | ---           | ---
 App bar                            | -             | -
-Autocomplete                       | WIP           | WIP
+Autocomplete                       | Done          | Done
 Button                             | Done          | Done
 Button group                       | Done          | Done
 FAB                                | Done          | Done
@@ -40,7 +40,8 @@ Badge                              | Done          | WIP
 Bottom sheet                       | -             | -
 Card                               | -             | -
 Checkbox                           | Done          | Done
-Chips                              | -             | -
+Chips (filter)                     | Done          | Done
+Chips (input)                      | -             | Done
 Dialog                             | WIP           | WIP
 Divider                            | Done          | WIP
 Icon                               | -             | -
@@ -58,8 +59,8 @@ Time picker                        | -             | -
 Radio                              | Done          | Done
 Ripple                             | Done          | Done
 Search                             | -             | -
-Select & option                    | Done          | WIP
-Slider                             | Done          | WIP
+Select & option                    | Done          | Done
+Slider                             | Done          | Done
 Snackbar                           | -             | -
 Switch                             | Done          | Done
 Tabs                               | Done          | Done

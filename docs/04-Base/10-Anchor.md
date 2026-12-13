@@ -1,3 +1,7 @@
+---
+title: Anchor class - seele/base
+---
+
 # `Anchor`
 
 - Mixes [`FocusDelegated`](./20-FocusDelegated.md)

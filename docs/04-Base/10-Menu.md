@@ -1,3 +1,7 @@
+---
+title: Menu class - seele/base
+---
+
 # `Menu`
 
 - Mixes [`InternalsAttached`](./20-InternalsAttached.md)

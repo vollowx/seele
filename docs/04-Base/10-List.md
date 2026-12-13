@@ -1,3 +1,7 @@
+---
+title: List class - seele/base
+---
+
 # `List`
 
 - Mixes [`InternalsAttached`](./20-InternalsAttached.md)

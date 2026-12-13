@@ -1,3 +1,7 @@
+---
+title: FormAssociated mixin - seele/base
+---
+
 # `FormAssociated`
 
 - Accepts [`InternalsAttached`](./20-InternalsAttached.md) classes that are 

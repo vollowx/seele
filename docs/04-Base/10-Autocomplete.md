@@ -1,3 +1,7 @@
+---
+title: Autocomplete class - seele/base
+---
+
 # `Autocomplete`
 
 - Mixes [`InternalsAttached`](./20-InternalsAttached.md)

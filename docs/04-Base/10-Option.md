@@ -1,3 +1,7 @@
+---
+title: Option class - seele/base
+---
+
 # `Option`
 
 - Inherits [`ListItem`](./10-ListItem.md)

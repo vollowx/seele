@@ -1,3 +1,7 @@
+---
+title: MenuList class - seele/base
+---
+
 # `MenuList`
 
 - Inherits [`Popup`](./10-Popup.md)

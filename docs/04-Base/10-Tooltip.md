@@ -1,3 +1,7 @@
+---
+title: Tooltip class - seele/base
+---
+
 # `Tooltip`
 
 - Inherits [`LitElement`](lit-ele)

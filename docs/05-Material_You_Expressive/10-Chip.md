@@ -26,6 +26,8 @@ import '@vollowx/seele/m3/chip/filter-chip.js';
   <md-filter-chip>Adventure</md-filter-chip>
 </md-chip-set>
 
+<br />
+
 <md-chip-set style="width: 256px" multiple>
   <md-filter-chip elevated>All</md-filter-chip>
   <md-filter-chip elevated>Traditional</md-filter-chip>
@@ -37,8 +39,8 @@ import '@vollowx/seele/m3/chip/filter-chip.js';
 
 Note that only filter chips and input chips are provided, the assist and
 suggestion chips are not recommended according to the Material You guidelines
-since the [Expressive update](expressive-update), and use extra-small buttons
-instead.
+since the [Expressive update](expressive-update). For replacements, use
+extra-small buttons instead.
 
 Input chips are not implemented yet.
 
@@ -70,5 +72,18 @@ Input chips are not implemented yet.
 | `avatar`   | Reflected boolean; `false` by default |
 | `elevated` | Reflected boolean; `false` by default |
 
+## `M3ChipSet`
+
+- Inherits [`LitElement`](lit-ele)
+
+### Properties
+
+| name         | description                                                                |
+| ---          | ---                                                                        |
+| `scrollable` | Reflected boolean; make the container scrollable instead of wrapping chips |
+| `multiple`   | Boolean; allow multiple chips to be checked at the same time               |
+| `$chips`     | All slotted chip elements                                                  |
+
 [overview]: https://m3.material.io/components/chips/overview
 [expressive-update]: https://m3.material.io/components/chips/overview#ea3b54d1-ba28-41df-b322-0c1bc739113e
+[lit-ele]: https://lit.dev/docs/api/LitElement/

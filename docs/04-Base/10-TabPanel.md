@@ -1,3 +1,7 @@
+---
+title: TabPanel class - seele/base
+---
+
 # `TabPanel`
 
 - Mixes [`InternalsAttached`](./20-InternalsAttached.md)

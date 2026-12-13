@@ -1,3 +1,7 @@
+---
+title: Select class - seele/base
+---
+
 # `Select`
 
 - Mixes [`InternalsAttached`](./20-InternalsAttached.md)

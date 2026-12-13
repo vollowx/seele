@@ -1,3 +1,7 @@
+---
+title: Radio class - seele/base
+---
+
 # `Radio`
 
 - Mixes [`InternalsAttached`](./20-InternalsAttached.md)

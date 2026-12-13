@@ -1,3 +1,7 @@
+---
+title: ToggleButton class - seele/base
+---
+
 # `ToggleButton`
 
 - Deprecated - use the mixins directly

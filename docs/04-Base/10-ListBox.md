@@ -1,3 +1,7 @@
+---
+title: ListBox class - seele/base
+---
+
 # `ListBox`
 
 - Inherits [`List`](./10-List.md)

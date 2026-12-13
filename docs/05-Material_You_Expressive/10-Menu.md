@@ -79,6 +79,8 @@ You can have more precise control on the menu element by not using
 You should set the `aria-roledescription` according to the language of your
 webpage.
 
+Note that only expressive menus are provided, the baseline ones are not.
+
 ## `M3MenuList`
 
 - Inherits [`MenuList`](../04-Base/10-MenuList.md)

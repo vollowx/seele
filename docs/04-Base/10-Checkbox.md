@@ -1,3 +1,7 @@
+---
+title: Checkbox class - seele/base
+---
+
 # `Checkbox`
 
 - Mixes [`InternalsAttached`](./20-InternalsAttached.md)
