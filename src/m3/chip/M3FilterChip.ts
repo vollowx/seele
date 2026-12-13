@@ -10,6 +10,10 @@ import '../ripple/ripple.js';
 
 /**
  * @tag md-filter-chip
+ *
+ * TODO: Add dropdown trigger
+ * TODO: Add chip group
+ * TODO: [avatar]
  */
 export class M3FilterChip extends ButtonToggleMixin(Button) {
   static override styles = [...super.styles, chipStyles, targetStyles];
@@ -18,7 +22,12 @@ export class M3FilterChip extends ButtonToggleMixin(Button) {
       <md-focus-ring></md-focus-ring>
       <md-ripple></md-ripple>
       <span part="target"></span>
-      <slot part="icon" name="icon" aria-hidden="true">
+      <span class="leading" aria-hidden="true">
+        <slot
+          part="icon"
+          name="icon"
+          @slotchange=${this.#handleIconSlotchange}
+        ></slot>
         <slot part="icon-checked" name="icon-checked">
           <svg viewBox="0 0 24 24">
             <path d="M0 0h24v24H0z" fill="none" />
@@ -28,9 +37,21 @@ export class M3FilterChip extends ButtonToggleMixin(Button) {
             />
           </svg>
         </slot>
-      </slot>
-      <slot part="label unchecked"></slot>
-      <slot part="label checked" name="checked"></slot>
+      </span>
+      <slot part="label"></slot>
     `;
+  }
+
+  override async firstUpdated() {
+    await this.updateComplete;
+    if (this.isConnected) this.#handleIconSlotchange();
+  }
+
+  #handleIconSlotchange() {
+    const slot = this.renderRoot.querySelector<HTMLSlotElement>('slot');
+    this.toggleAttribute(
+      'has-icon',
+      slot!.assignedElements({ flatten: true }).length > 0
+    );
   }
 }
