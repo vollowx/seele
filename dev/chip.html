@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-md-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>chips</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Google+Sans:ital,opsz,wght@0,17..18,400;0,17..18,700;1,17..18,400;1,17..18,700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./shared.css" />
+    <script type="module" src="./shared.ts"></script>
+  </head>
+  <body>
+    <dev-configurator></dev-configurator>
+
+    <md-chip-set style="width: 256px">
+      <md-filter-chip>Fruits</md-filter-chip>
+      <md-filter-chip checked>Functions</md-filter-chip>
+      <md-filter-chip>Animals</md-filter-chip>
+      <md-filter-chip>Fruits</md-filter-chip>
+      <md-filter-chip>Drinks</md-filter-chip>
+    </md-chip-set>
+
+    <br />
+
+    <md-chip-set style="width: 256px" scrollable>
+      <md-filter-chip>Fruits</md-filter-chip>
+      <md-filter-chip>Functions</md-filter-chip>
+      <md-filter-chip>Animals</md-filter-chip>
+      <md-filter-chip>Fruits</md-filter-chip>
+      <md-filter-chip>Drinks</md-filter-chip>
+    </md-chip-set>
+
+    <br />
+
+    <md-chip-set multiple>
+      <md-filter-chip elevated>
+        <md-icon slot="icon">nature</md-icon>
+        Vegetables
+      </md-filter-chip>
+      <md-filter-chip elevated>
+        <md-icon slot="icon">download</md-icon>
+        <md-icon slot="icon-checked">task_alt</md-icon>
+        Downloads
+      </md-filter-chip>
+    </md-chip-set>
+  </body>
+</html>
