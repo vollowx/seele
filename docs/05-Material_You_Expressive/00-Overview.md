@@ -36,6 +36,7 @@ Form controls:
 Others:
 
 - [Badge](./10-Badge.md)
+- [Chip](./10-Chip.md)
 - [Dialog](./10-Dialog.md)
 - [Divider](./10-Divider.md)
 - [List](./10-List.md)

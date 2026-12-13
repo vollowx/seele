@@ -7,15 +7,29 @@ import { targetStyles } from '../target-styles.css.js';
 
 import '../focus-ring/focus-ring.js';
 import '../ripple/ripple.js';
+import { property } from 'lit/decorators.js';
 
 /**
  * @tag md-filter-chip
  *
+ * @csspart label
+ * @csspart icon
+ * @csspart icon-checked
+ *
+ * @slot - label
+ * @slot icon - unchecked icon
+ * @slot icon-checked - checked icon
+ *
  * TODO: Add dropdown trigger
  * TODO: Add chip group
- * TODO: [avatar]
+ * TODO: [avatar] styles, pending thoughts on the avatar implementation
  */
 export class M3FilterChip extends ButtonToggleMixin(Button) {
+  @property({ reflect: true, type: Boolean })
+  avatar = false;
+  @property({ reflect: true, type: Boolean })
+  elevated = false;
+
   static override styles = [...super.styles, chipStyles, targetStyles];
   override render() {
     return html`
