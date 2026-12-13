@@ -20,17 +20,36 @@
   <body>
     <dev-configurator></dev-configurator>
 
-    <md-filter-chip>Fruits</md-filter-chip>
-    <md-filter-chip>
-      <md-icon slot="icon">nature</md-icon>
-      Vegetables
-    </md-filter-chip>
+    <md-chip-set style="width: 256px">
+      <md-filter-chip>Fruits</md-filter-chip>
+      <md-filter-chip checked>Functions</md-filter-chip>
+      <md-filter-chip>Animals</md-filter-chip>
+      <md-filter-chip>Fruits</md-filter-chip>
+      <md-filter-chip>Drinks</md-filter-chip>
+    </md-chip-set>
+
     <br />
-    <md-filter-chip elevated>
-      <md-icon slot="icon">download</md-icon>
-      <md-icon slot="icon-checked">task_alt</md-icon>
-      Downloads
-    </md-filter-chip>
-    <md-filter-chip elevated>Drinks</md-filter-chip>
+
+    <md-chip-set style="width: 256px" scrollable>
+      <md-filter-chip>Fruits</md-filter-chip>
+      <md-filter-chip>Functions</md-filter-chip>
+      <md-filter-chip>Animals</md-filter-chip>
+      <md-filter-chip>Fruits</md-filter-chip>
+      <md-filter-chip>Drinks</md-filter-chip>
+    </md-chip-set>
+
+    <br />
+
+    <md-chip-set multiple>
+      <md-filter-chip elevated>
+        <md-icon slot="icon">nature</md-icon>
+        Vegetables
+      </md-filter-chip>
+      <md-filter-chip elevated>
+        <md-icon slot="icon">download</md-icon>
+        <md-icon slot="icon-checked">task_alt</md-icon>
+        Downloads
+      </md-filter-chip>
+    </md-chip-set>
   </body>
 </html>
