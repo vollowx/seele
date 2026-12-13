@@ -1,4 +1,5 @@
 import { LitElement } from 'lit';
+import { isRTL } from '../core/direction.js';
 
 import {
   InternalsAttached,
