@@ -30,6 +30,7 @@
     color: var(--md-sys-color-on-surface-variant);
   }
   :host([variant='outlined']:state(checked)) {
+    --md-focus-ring-outward-offset: 2px;
     background-color: var(--md-sys-color-inverse-surface);
     color: var(--md-sys-color-inverse-on-surface);
     border-width: 0;
