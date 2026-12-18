@@ -145,10 +145,8 @@ export class ListController<
       Math.max(this.#lastKnownIndex, 0),
       items.length - 1
     );
-    const nextIndex =
-      prevItem && items.includes(prevItem)
-        ? items.indexOf(prevItem)
-        : fallbackIndex;
+    const prevIndex = indexOfFocused(this, items);
+    const nextIndex = prevIndex >= 0 ? prevIndex : fallbackIndex;
     const nextItem = nextIndex >= 0 ? (items[nextIndex] ?? null) : null;
 
     this.focusedItem = nextItem;
@@ -180,7 +178,8 @@ export class ListController<
         return (
           this.focusSiblingItem(event.key === 'ArrowUp' ? -1 : 1, items) !==
           null
-        );
+        ); // TODO: currently they won't be false anyway, since we're not
+           //       checking if next=current; should review this.
     }
 
     if (this.orientation === 'horizontal') {
@@ -259,7 +258,7 @@ export function isTypeaheadKey(event: KeyboardEvent): boolean {
 //       iconify but will occur with text icons
 export function createTypeahead<Item extends HTMLElement>(
   list: ListController<Item>,
-  labelGetter: Symbol | null = null
+  labelGetter: symbol | null = null
 ) {
   let search = '';
   let timer: number | undefined;
@@ -279,7 +278,7 @@ export function createTypeahead<Item extends HTMLElement>(
     const match = (prefix: string) => {
       for (let i = 0; i < items.length; i++) {
         const idx = (start + i) % items.length;
-        const text = (items[idx][(labelGetter as any) || 'textContent'] ?? '')
+        const text = (items[idx][(labelGetter) || 'textContent'] ?? '')
           .trim()
           .toLowerCase();
         if (text.startsWith(prefix)) return idx;
