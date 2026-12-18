@@ -1,44 +1,47 @@
 import { ReactiveController, ReactiveControllerHost, isServer } from 'lit';
+import { getDirectionStep, type Orientation } from '../../core/direction.js';
+
+const TYPEAHEAD_TIMEOUT = 500;
+
+const hasModifier = (event: KeyboardEvent) =>
+  event.altKey || event.ctrlKey || event.metaKey;
+
+/**
+ * Use this instead of accessing `listController.currentIndex` to reduce DOM
+ * queries on `items`.
+ */
+const indexOfFocused = <Item extends HTMLElement>(
+  list: ListController<Item>,
+  items: Item[]
+) => (list.focusedItem ? items.indexOf(list.focusedItem) : -1);
 
 export interface ListControllerConfig<Item extends HTMLElement> {
-  getPossibleItems: () => HTMLElement[];
-  isItem: (item: HTMLElement) => item is Item;
-  blurItem?: (item: Item) => void;
-  focusItem: (item: Item) => void;
-  wrapNavigation?: () => boolean;
-  /** Opt in to tracking DOM focus inside the host. */
-  focusTracking?: {
-    enabled?: () => boolean;
-    handleFocusIn?: () => void;
-  };
-  /** Called after the item collection or its current item is reconciled. */
-  handleReconcile?: (prev: Item | null, next: Item | null) => void;
+  getItems: () => Item[];
+  wrap?: boolean;
+  memory?: boolean;
+  orientation?: Orientation;
+  onFocus?: (item: Item, index: number, items: Item[]) => void;
+  onBlur?: (item: Item) => void;
+  onRevalidate?: (prev: Item | null, next: Item | null, items: Item[]) => void;
 }
 
 export class ListController<
   Item extends HTMLElement,
 > implements ReactiveController {
   host: ReactiveControllerHost & HTMLElement;
-  private readonly __config: ListControllerConfig<Item>;
+  wrap: boolean;
+  memory: boolean;
+  orientation: Orientation;
+  protected readonly _config: ListControllerConfig<Item>;
 
-  private __observer: MutationObserver | null = null;
-  private __reconcilePending = false;
-  // Removing a focused item may not fire focusout, so we track if focus is
-  // within manually.
-  private __hasFocusWithin = false;
-  private __lastKnownIndex = -1;
+  #revalidationPending = false;
+  #lastKnownIndex = -1;
 
   get items(): Item[] {
-    return this.__config.getPossibleItems().filter(this.__config.isItem);
+    return this._config.getItems();
   }
   get currentIndex(): number {
-    return this.focusedItem ? this.items.indexOf(this.focusedItem) : -1;
-  }
-  get hasFocusWithin(): boolean {
-    return (
-      !isServer &&
-      (this.__hasFocusWithin || this.host.contains(document.activeElement))
-    );
+    return indexOfFocused(this, this.items);
   }
   focusedItem: Item | null = null;
 
@@ -46,280 +49,287 @@ export class ListController<
     host: ReactiveControllerHost & HTMLElement,
     config: ListControllerConfig<Item>
   ) {
-    this.__config = { ...config };
+    this._config = config;
+    this.wrap = !!config.wrap;
+    this.memory = !!config.memory;
+    this.orientation = config.orientation ?? 'vertical';
     (this.host = host).addController(this);
   }
-
   hostConnected(): void {
     if (isServer) return;
-    if (this.__config.focusTracking) {
-      this.host.addEventListener('focusin', this.#handleFocusIn);
+    if (!this.memory) {
       this.host.addEventListener('focusout', this.#handleFocusOut);
     }
-    if (typeof MutationObserver !== 'undefined') {
-      this.__observer = new MutationObserver(() => this.requestReconcile());
-    }
-    this.requestReconcile();
+    this.requestFocusRevalidation();
   }
-
   hostDisconnected(): void {
     if (isServer) return;
-    if (this.__config.focusTracking) {
-      this.host.removeEventListener('focusin', this.#handleFocusIn);
-      this.host.removeEventListener('focusout', this.#handleFocusOut);
-      this.__hasFocusWithin = false;
-    }
-    this.__observer?.disconnect();
-    this.__observer = null;
+    this.host.removeEventListener('focusout', this.#handleFocusOut);
   }
-
-  #handleFocusIn = (event: FocusEvent) => {
-    if (this.__config.focusTracking?.enabled?.() === false) return;
-    this.__hasFocusWithin = true;
-    const target = event.target;
-    if (
-      target instanceof HTMLElement &&
-      this.__config.isItem(target) &&
-      this.focusedItem !== target
-    ) {
-      this.trackItem(target);
-    }
-    this.__config.focusTracking?.handleFocusIn?.();
-  };
 
   #handleFocusOut = (event: FocusEvent) => {
     const next = event.relatedTarget;
     if (!(next instanceof Node) || !this.host.contains(next)) {
-      this.__hasFocusWithin = false;
+      this.clearFocus();
     }
   };
 
-  resetFocusTracking() {
-    this.__hasFocusWithin = false;
+  handleSlotchange = () => this.revalidateFocus();
+
+  protected _onFocus(item: Item, index: number, items: Item[]) {
+    this._config.onFocus?.(item, index, items);
+  }
+  protected _onBlur(item: Item) {
+    this._config.onBlur?.(item);
+  }
+  protected _onRevalidate(prev: Item | null, next: Item | null, items: Item[]) {
+    this._config.onRevalidate?.(prev, next, items);
   }
 
-  handleSlotChange = () => this.reconcile();
-
-  private searchString = '';
-  private searchTimeout: number | null = null;
-
-  handleType(char: string) {
-    const searchString = this.getSearchString(char);
-    const items = this.items;
-    const optionsText = items.map((item) => item.innerText);
-    const searchIndex = getIndexByLetter(
-      optionsText,
-      searchString,
-      this.currentIndex + 1
-    );
-
-    if (searchIndex >= 0) {
-      this.focusItem(items[searchIndex]);
-      return true;
-    }
-    this.clearSearch();
-    return false;
-  }
-
-  private getSearchString(char: string) {
-    if (this.searchTimeout) {
-      window.clearTimeout(this.searchTimeout);
-    }
-    this.searchTimeout = window.setTimeout(() => {
-      this.searchString = '';
-    }, 500);
-    this.searchString += char;
-    return this.searchString;
-  }
-
-  clearSearch() {
-    this.searchString = '';
-    if (this.searchTimeout) {
-      window.clearTimeout(this.searchTimeout);
-      this.searchTimeout = null;
-    }
-  }
-
-  trackItem(item: Item) {
-    if (this.focusedItem && this.focusedItem !== item) {
-      this.__config.blurItem?.(this.focusedItem);
-    }
+  setFocusedItem(item: Item | null, index?: number, items?: Item[]) {
+    const prev = this.focusedItem;
+    if (prev && prev !== item) this._onBlur(prev);
     this.focusedItem = item;
-    this.__lastKnownIndex = this.items.indexOf(item);
+    this.#lastKnownIndex = item
+      ? (index ?? (items ?? this.items).indexOf(item))
+      : -1;
   }
 
-  focusItem(item: Item) {
-    if (!item) return null;
-    this.trackItem(item);
-    this.__config.focusItem(item);
+  focusItem(item: Item, index?: number, items?: Item[]): Item {
+    const resolvedItems = items ?? this.items;
+    const resolvedIndex = index ?? resolvedItems.indexOf(item);
+    this.setFocusedItem(item, resolvedIndex, resolvedItems);
+    this._onFocus(item, resolvedIndex, resolvedItems);
     return item;
   }
 
-  blurItem(item: Item) {
-    this.__config.blurItem?.(item);
-    if (this.focusedItem === item) this.focusedItem = null;
+  clearFocus() {
+    this.setFocusedItem(null);
   }
 
   focusFirstItem(items = this.items) {
-    const next = items[0];
-    if (!next) return null;
-    return this.focusItem(next);
+    return items.length ? this.focusItem(items[0], 0, items) : null;
   }
 
   focusLastItem(items = this.items) {
-    const next = items[items.length - 1];
-    if (!next) return null;
-    return this.focusItem(next);
+    const last = items.length - 1;
+    return last >= 0 ? this.focusItem(items[last], last, items) : null;
   }
 
   focusSiblingItem(direction: -1 | 1, items = this.items) {
-    const wrap = this.__config.wrapNavigation?.();
     const count = items.length;
-    if (count === 0) return null;
+    if (!count) return null;
 
-    let nextIndex = this.currentIndex + direction;
-    if (nextIndex < 0)
-      nextIndex = wrap ? count - 1 : 0;
-    else if (nextIndex >= count)
-      nextIndex = wrap ? 0 : count - 1;
+    let nextIndex = indexOfFocused(this, items) + direction;
+    if (nextIndex < 0) nextIndex = this.wrap ? count - 1 : 0;
+    else if (nextIndex >= count) nextIndex = this.wrap ? 0 : count - 1;
 
-    return this.focusItem(items[nextIndex]);
+    return this.focusItem(items[nextIndex], nextIndex, items);
   }
 
-  focusNextItem(items = this.items) {
-    return this.focusSiblingItem(1, items);
-  }
-
-  focusPreviousItem(items = this.items) {
-    return this.focusSiblingItem(-1, items);
-  }
-
-  requestReconcile() {
-    if (this.__reconcilePending) return;
-    this.__reconcilePending = true;
+  requestFocusRevalidation() {
+    if (this.#revalidationPending) return;
+    this.#revalidationPending = true;
     queueMicrotask(() => {
-      this.__reconcilePending = false;
+      this.#revalidationPending = false;
       if (this.host.isConnected) {
-        this.reconcile();
+        this.revalidateFocus();
       }
     });
   }
 
-  reconcile() {
-    const possibleItems = this.__config.getPossibleItems();
-    const enabledItems = possibleItems.filter(this.__config.isItem);
-
-    if (this.__observer) {
-      this.__observer.disconnect();
-      for (const el of possibleItems) {
-        this.__observer.observe(el, {
-          attributes: true,
-          attributeFilter: ['disabled', 'hidden', 'seele-base'],
-        });
-      }
-    }
-
+  revalidateFocus() {
+    const items = this.items;
     const prevItem = this.focusedItem;
     const fallbackIndex = Math.min(
-      Math.max(this.__lastKnownIndex, 0),
-      enabledItems.length - 1
+      Math.max(this.#lastKnownIndex, 0),
+      items.length - 1
     );
-    const nextItem =
-      prevItem && enabledItems.includes(prevItem)
-        ? prevItem
-        : (enabledItems[fallbackIndex] ?? null);
-    this.focusedItem = nextItem;
-    this.__lastKnownIndex = nextItem ? enabledItems.indexOf(nextItem) : -1;
+    const nextIndex =
+      prevItem && items.includes(prevItem)
+        ? items.indexOf(prevItem)
+        : fallbackIndex;
+    const nextItem = nextIndex >= 0 ? (items[nextIndex] ?? null) : null;
 
-    if (nextItem !== prevItem && prevItem) this.__config.blurItem?.(prevItem);
-    this.__config.handleReconcile?.(prevItem, nextItem);
+    this.focusedItem = nextItem;
+    this.#lastKnownIndex = nextIndex;
+
+    if (nextItem !== prevItem && prevItem) this._onBlur(prevItem);
+    this._onRevalidate(prevItem, nextItem, items);
   }
 
   /**
-   * @param [items=this.items] Set if this function is part a bigger `handleKeydown()`, to prevent multiple DOM queries
+   * @param [items=this.items] Set if this function is part of a bigger `handleKeydown()`, to prevent multiple DOM queries
    * @returns Whether the keystroke is handled or not
    */
-  handleKeydown(event: KeyboardEvent, items: Item[] = this.items): boolean {
-    const key = event.key;
-    let nextItem: any | null = null;
+  handleKeydown(event: KeyboardEvent, items?: Item[]): boolean {
+    if (hasModifier(event)) return false;
+    items ??= this.items;
+    if (!items.length) return false;
 
-    switch (key) {
+    switch (event.key) {
       case 'Home':
-        nextItem = this.focusFirstItem(items);
-        break;
+        event.preventDefault();
+        return this.focusFirstItem(items) !== null;
       case 'End':
-        nextItem = this.focusLastItem(items);
-        break;
+        event.preventDefault();
+        return this.focusLastItem(items) !== null;
       case 'ArrowUp':
       case 'ArrowDown':
-        nextItem = this.focusSiblingItem(key === 'ArrowUp' ? -1 : 1, items);
-        break;
+        event.preventDefault();
+        return (
+          this.focusSiblingItem(event.key === 'ArrowUp' ? -1 : 1, items) !==
+          null
+        );
     }
 
-    return nextItem !== null;
-  }
-}
-
-export function rovingFocusPreset<Item extends HTMLElement>(
-  getController: () => ListController<Item>,
-  enabled?: () => boolean
-) {
-  const rearrange = () => {
-    if (enabled?.() === false) return;
-    const { items, focusedItem } = getController();
-    const active =
-      focusedItem && items.includes(focusedItem) ? focusedItem : items[0];
-    for (const item of items) item.tabIndex = item === active ? 0 : -1;
-  };
-
-  return {
-    rearrange,
-    focusTracking: { enabled, handleFocusIn: rearrange },
-    handleReconcile: (prev: Item | null, next: Item | null) => {
-      if (enabled?.() === false) return;
-      const controller = getController();
-      if (prev !== next && controller.hasFocusWithin) {
-        if (next) controller.focusItem(next);
-        else {
-          controller.host.tabIndex = -1;
-          controller.host.focus();
-        }
+    if (this.orientation === 'horizontal') {
+      const step = getDirectionStep(event.key, 'horizontal', this.host);
+      if (step !== 0) {
+        event.preventDefault();
+        return this.focusSiblingItem(step, items) !== null;
       }
-      rearrange();
-    },
+    }
+    return false;
+  }
+}
+
+export function handleKeydownPagedNavigation<Item extends HTMLElement>(
+  list: ListController<Item>,
+  event: KeyboardEvent,
+  items?: Item[]
+): boolean {
+  if (
+    hasModifier(event) ||
+    (event.key !== 'PageUp' && event.key !== 'PageDown')
+  )
+    return false;
+  items ??= list.items;
+  if (!items.length) return false;
+
+  event.preventDefault();
+  const container = list.host;
+  const containerRect = container.getBoundingClientRect();
+  const style = getComputedStyle(container);
+  const paddingTop = parseFloat(style.scrollPaddingTop) || 0;
+  const paddingBottom = parseFloat(style.scrollPaddingBottom) || 0;
+  const top = containerRect.top + container.clientTop + paddingTop;
+  const bottom = top + container.clientHeight - paddingTop - paddingBottom;
+
+  let first = -1;
+  let last = -1;
+  for (let i = 0; i < items.length; i++) {
+    const rect = items[i].getBoundingClientRect();
+    if (rect.top < bottom && rect.bottom > top) {
+      if (first === -1) first = i;
+      last = i;
+    } else if (first !== -1) {
+      break;
+    }
+  }
+
+  if (first === -1) {
+    first = 0;
+    last = 0;
+  }
+  const pageSize = last - first + 1;
+  const current = indexOfFocused(list, items);
+  const isDown = event.key === 'PageDown';
+  const atBoundary = isDown ? current >= last : current <= first;
+  const nextIndex = Math.max(
+    0,
+    Math.min(
+      items.length - 1,
+      atBoundary
+        ? current + (isDown ? pageSize : -pageSize)
+        : isDown
+          ? last
+          : first
+    )
+  );
+  list.focusItem(items[nextIndex], nextIndex, items);
+  return true;
+}
+
+export function isTypeaheadKey(event: KeyboardEvent): boolean {
+  return event.key.length === 1 && event.key !== ' ' && !hasModifier(event);
+}
+
+// TODO: apply labelGetter to menus and lists, the bug might not show up with
+//       iconify but will occur with text icons
+export function createTypeahead<Item extends HTMLElement>(
+  list: ListController<Item>,
+  labelGetter: Symbol | null = null
+) {
+  let search = '';
+  let timer: number | undefined;
+  const clear = () => {
+    clearTimeout(timer);
+    timer = undefined;
+    search = '';
+  };
+
+  return (event: KeyboardEvent, items: Item[] = list.items): boolean => {
+    if (!isTypeaheadKey(event) || !items.length) return false;
+    clearTimeout(timer);
+    timer = setTimeout(clear, TYPEAHEAD_TIMEOUT);
+    search += event.key.toLowerCase();
+
+    const start = (list.focusedItem ? items.indexOf(list.focusedItem) : -1) + 1;
+    const match = (prefix: string) => {
+      for (let i = 0; i < items.length; i++) {
+        const idx = (start + i) % items.length;
+        const text = (items[idx][(labelGetter as any) || 'textContent'] ?? '')
+          .trim()
+          .toLowerCase();
+        if (text.startsWith(prefix)) return idx;
+      }
+      return -1;
+    };
+
+    let index = match(search);
+    if (
+      index < 0 &&
+      search.length > 1 &&
+      [...search].every((c) => c === search[0])
+    ) {
+      index = match(search[0]);
+    }
+    if (index >= 0) {
+      list.focusItem(items[index], index, items);
+      return true;
+    }
+    clear();
+    return false;
   };
 }
 
-export function filterOptions(
-  options: string[] = [],
-  filter: string,
-  exclude: string[] = []
+export function setupPointerActivation<Item extends HTMLElement>(
+  host: HTMLElement,
+  getItem: (event: Event) => { item: Item; index: number } | null,
+  onActivate: (item: Item, index: number, event: Event) => void,
+  shouldActivatePointerUp?: (item: Item, event: PointerEvent) => boolean
 ) {
-  return options.filter((option) => {
-    const matches = option.toLowerCase().indexOf(filter.toLowerCase()) === 0;
-    return matches && exclude.indexOf(option) < 0;
+  let suppressClick = false;
+  host.addEventListener('pointerdown', () => (suppressClick = false));
+  host.addEventListener('pointerup', (event: PointerEvent) => {
+    if (event.pointerType === 'touch' || event.button !== 0) return;
+    const hit = getItem(event);
+    if (!hit) return;
+    // Ignore the `click` that follows a mouse/pen release on an item.
+    suppressClick = true;
+    setTimeout(() => (suppressClick = false), 0);
+    if (shouldActivatePointerUp && !shouldActivatePointerUp(hit.item, event)) {
+      return;
+    }
+    onActivate(hit.item, hit.index, event);
   });
-}
-
-export function getIndexByLetter(
-  options: string[],
-  filter: string,
-  startIndex = 0
-) {
-  const orderedOptions = [
-    ...options.slice(startIndex),
-    ...options.slice(0, startIndex),
-  ];
-  const firstMatch = filterOptions(orderedOptions, filter)[0];
-  const allSameLetter = (array: string[]) =>
-    array.every((letter) => letter === array[0]);
-
-  if (firstMatch) {
-    return options.indexOf(firstMatch);
-  } else if (allSameLetter(filter.split(''))) {
-    const matches = filterOptions(orderedOptions, filter[0]);
-    return options.indexOf(matches[0]);
-  } else {
-    return -1;
-  }
+  host.addEventListener('click', (event: MouseEvent) => {
+    if (suppressClick) {
+      suppressClick = false;
+      return;
+    }
+    const hit = getItem(event);
+    if (hit) onActivate(hit.item, hit.index, event);
+  });
 }

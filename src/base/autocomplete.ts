@@ -6,7 +6,7 @@ import { InternalsAttached } from './mixins/internals-attached.js';
 import { FocusDelegated } from './mixins/focus-delegated.js';
 
 import type { Input } from './input.js';
-import type { Popup } from './popup.js';
+import { closePopupOnFocusOut, type Popup } from './popup.js';
 import type { MenuActionEvent } from './menu.js';
 import type {
   ListBox,
@@ -53,7 +53,7 @@ export class Autocomplete extends Base {
   constructor() {
     super();
     if (!isServer) {
-      this.addEventListener('focusout', this.#handleFocusOut.bind(this));
+      closePopupOnFocusOut(this, () => this.$popup);
     }
   }
 
@@ -251,24 +251,5 @@ export class Autocomplete extends Base {
       input.$inputOrTextarea.focus({ preventScroll: true });
       input.select();
     }
-  }
-
-  #handleFocusOut(event: FocusEvent) {
-    if (!this.open) return;
-
-    const target = event.relatedTarget as Node | null;
-
-    if (target && this.contains(target)) {
-      return;
-    }
-
-    if (target) {
-      this.$popup.hide();
-      return;
-    }
-
-    requestAnimationFrame(() => {
-      if (!document.hasFocus()) this.$popup.hide();
-    });
   }
 }

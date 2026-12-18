@@ -1,16 +1,19 @@
 import { PropertyValues, html, isServer } from 'lit';
-import { property, queryAssignedElements } from 'lit/decorators.js';
+import { queryAssignedElements } from 'lit/decorators.js';
 import { focusVisible, setFocusVisible } from '../core/focus.js';
 
 import { internals } from './mixins/internals-attached.js';
 import { FormAssociated } from './mixins/form-associated.js';
 import { SelectAPIMixin } from './mixins/select-api-mixin.js';
-import { ListController } from './controllers/list-controller.js';
-import { PagedListController } from './controllers/paged-list-controller.js';
+import {
+  ListController,
+  createTypeahead,
+  handleKeydownPagedNavigation,
+  setupPointerActivation,
+} from './controllers/list-controller.js';
 
 import { List } from './list.js';
 import type { Option } from './option.js';
-import { MenuAction, getActionFromKey } from './menu.js';
 
 export interface OptionDetail {
   item: Option;
@@ -30,13 +33,6 @@ export class ListBox extends SelectAPIMixin(FormAssociated(List)) {
   protected override _role = 'listbox';
   protected _itemRole = 'option';
 
-  /**
-   * When true, the list does not own focus and doesn't update its
-   * `aria-activedescendant`, an external control (e.g. a select's combobox
-   * field) should then take over the works.
-   */
-  @property({ type: Boolean, reflect: true }) bare = false;
-
   @queryAssignedElements({ flatten: true }) $slotItems!: Array<HTMLElement>;
 
   override get $allItems() {
@@ -45,10 +41,6 @@ export class ListBox extends SelectAPIMixin(FormAssociated(List)) {
 
   get $items() {
     return this.listController.items;
-  }
-
-  override _managesDefaultSelection() {
-    return !this.bare;
   }
 
   #savedTabIndex: string | null | undefined;
@@ -74,21 +66,6 @@ export class ListBox extends SelectAPIMixin(FormAssociated(List)) {
     this._syncTabIndex();
   }
 
-  selectItem(item: Option | null) {
-    const items = this.$allItems;
-    if (item && !items.includes(item)) {
-      throw new RangeError('The item does not belong to this listbox.');
-    }
-    for (const option of items) {
-      const selected =
-        this.multiple && item
-          ? option.selected || option === item
-          : option === item;
-      if (option.selected !== selected) option.selected = selected;
-    }
-    this._selectionSet();
-  }
-
   get currentIndex() {
     return this.listController?.currentIndex;
   }
@@ -106,8 +83,7 @@ export class ListBox extends SelectAPIMixin(FormAssociated(List)) {
   }
 
   clearFocus() {
-    const item = this.listController.focusedItem;
-    if (item) this.listController.blurItem(item);
+    this.listController.clearFocus();
   }
 
   override render() {
@@ -122,11 +98,18 @@ export class ListBox extends SelectAPIMixin(FormAssociated(List)) {
     if (!isServer) {
       this.addEventListener('keydown', this.handleKeydown.bind(this));
       this.addEventListener('focusin', this.#handleFocusIn.bind(this));
-      this.addEventListener('focusout', this.#handleFocusOut.bind(this));
-      this.addEventListener('mouseover', this.#handleMouseOver.bind(this));
-      this.addEventListener('click', this.#handleClick.bind(this));
-      this.addEventListener('pointerdown', this.#handlePointerDown.bind(this));
-      this.addEventListener('pointerup', this.#handlePointerUp.bind(this));
+      this.addEventListener('pointerover', this.#handlePointerOver.bind(this));
+      this.addEventListener('option-change', () =>
+        this.listController.requestFocusRevalidation()
+      );
+      setupPointerActivation(
+        this,
+        (event) => this.#getItemFromEvent(event),
+        (item, index) => {
+          this.listController.focusItem(item, index);
+          this._activate(item, index);
+        }
+      );
     }
   }
 
@@ -138,8 +121,8 @@ export class ListBox extends SelectAPIMixin(FormAssociated(List)) {
   }
 
   #handleSlotChange = () => {
-    this.listController.handleSlotChange();
-    this._reconcileSelection();
+    this.listController.handleSlotchange();
+    this._revalidateSelection();
   };
 
   protected override updated(changed: PropertyValues<this>) {
@@ -149,14 +132,16 @@ export class ListBox extends SelectAPIMixin(FormAssociated(List)) {
     }
   }
 
-  private readonly listController = new ListController<Option>(this, {
-    isItem: (item: HTMLElement): item is Option =>
-      this.#isItem(item) && !item.hasAttribute('disabled') && !item.hidden,
-    getPossibleItems: () => this.$slotItems,
-    blurItem: (item: Option) => {
+  readonly listController = new ListController<Option>(this, {
+    getItems: () =>
+      (this.$slotItems ?? []).filter(
+        (item): item is Option =>
+          this.#isItem(item) && !item.hasAttribute('disabled') && !item.hidden
+      ),
+    onBlur: (item: Option) => {
       item.focused = false;
     },
-    focusItem: (item: Option) => {
+    onFocus: (item: Option, index: number) => {
       const alreadyFocused = item.focused;
       item.focused = true;
       // The same item can regain focus with a different input modality.
@@ -167,22 +152,26 @@ export class ListBox extends SelectAPIMixin(FormAssociated(List)) {
       if (focusVisible) item.scrollIntoView({ block: 'nearest' });
       this.dispatchEvent(
         new CustomEvent('item-focus', {
-          detail: { item, index: this.$items.indexOf(item) },
+          detail: { item, index },
           bubbles: true,
           composed: true,
         })
       );
     },
-    focusTracking: {},
-    handleReconcile: (prev, next) => {
+    onRevalidate: (prev, next) => {
       if (!next && !this.bare) {
         this[internals].ariaActiveDescendantElement = null;
-      } else if (prev !== next && next && this.listController.hasFocusWithin) {
+      } else if (
+        !isServer &&
+        prev !== next &&
+        next &&
+        this.contains(document.activeElement)
+      ) {
         this.listController.focusItem(next);
       }
     },
   });
-  private readonly pagedListController = new PagedListController<Option>(this);
+  readonly #typeahead = createTypeahead(this.listController);
 
   #isItem(item: HTMLElement): item is Option {
     return item.getAttribute('seele-base') === this._itemRole;
@@ -190,87 +179,51 @@ export class ListBox extends SelectAPIMixin(FormAssociated(List)) {
 
   #handleFocusIn() {
     if (this.bare) return;
-    if (this.currentIndex === -1) {
-      this.listController.focusFirstItem();
+    const items = this.$items;
+    const current = this.listController.focusedItem;
+    const index = current ? items.indexOf(current) : -1;
+    if (index === -1) {
+      this.listController.focusFirstItem(items);
     } else {
-      this.listController.focusItem(this.$items[this.currentIndex]);
+      this.listController.focusItem(items[index], index, items);
     }
-  }
-
-  #handleFocusOut() {
-    this.clearFocus();
   }
 
   handleKeydown(event: KeyboardEvent) {
-    if (this._disabled) return;
-    if (event.defaultPrevented) return;
-    const action = getActionFromKey(event);
+    if (this._disabled || event.defaultPrevented) return;
     const items = this.$items;
-    const currentItem = this.listController.focusedItem;
-    const currentIndex = currentItem ? items.indexOf(currentItem) : -1;
-    event.preventDefault();
 
     if (this.listController.handleKeydown(event, items)) return;
-    if (this.pagedListController.handleKeydown(event, items)) return;
+    if (handleKeydownPagedNavigation(this.listController, event, items)) return;
+    if (this.#typeahead(event, items)) return;
 
-    switch (action) {
-      case MenuAction.Close:
-        event.preventDefault();
-        this.dispatchEvent(
-          new Event('request-popup-hide', { bubbles: true, composed: true })
-        );
-        return;
-      case MenuAction.CloseSelect:
-        event.preventDefault();
-        if (currentIndex >= 0) {
-          this._activate(items[currentIndex], currentIndex);
-        }
-        return;
-      case MenuAction.Type:
-        this.listController.handleType(event.key);
-        return;
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      this.dispatchEvent(
+        new Event('request-popup-hide', { bubbles: true, composed: true })
+      );
+    } else if (
+      event.key === 'Enter' ||
+      event.key === ' ' ||
+      (event.key === 'ArrowUp' && event.altKey)
+    ) {
+      event.preventDefault();
+      const item = this.listController.focusedItem;
+      const index = item ? items.indexOf(item) : -1;
+      if (index >= 0) this._activate(items[index], index);
     }
   }
 
-  #handleMouseOver(event: MouseEvent) {
+  #handlePointerOver(event: PointerEvent) {
+    if (event.pointerType === 'touch') return;
     const wasFocusVisible = focusVisible;
     setFocusVisible(false);
-    const item = this.#getItemFromEvent(event);
-    if (item && this.currentIndex !== item.index) {
-      this.listController.focusItem(item.item);
+    const hit = this.#getItemFromEvent(event);
+    if (hit && this.listController.focusedItem !== hit.item) {
+      this.listController.focusItem(hit.item, hit.index);
     } else if (wasFocusVisible && this.listController.focusedItem) {
       this.listController.focusItem(this.listController.focusedItem);
     }
-  }
-
-  #suppressClick = false;
-
-  #handlePointerDown(_event: PointerEvent) {
-    this.#suppressClick = false;
-  }
-
-  #handlePointerUp(event: PointerEvent) {
-    if (event.pointerType === 'touch') return;
-    if (event.button !== 0) return;
-
-    const item = this.#getItemFromEvent(event);
-    if (!item) return;
-
-    this.#suppressClick = true;
-    this.listController.focusItem(item.item);
-    this._activate(item.item, item.index);
-  }
-
-  #handleClick(event: MouseEvent) {
-    if (this.#suppressClick) {
-      this.#suppressClick = false;
-      return;
-    }
-
-    const item = this.#getItemFromEvent(event);
-    if (!item) return;
-    this.listController.focusItem(item.item);
-    this._activate(item.item, item.index);
   }
 
   #getItemFromEvent(event: Event) {
@@ -278,26 +231,14 @@ export class ListBox extends SelectAPIMixin(FormAssociated(List)) {
     const item = (event.target as HTMLElement).closest<Option>(
       `[seele-base=${this._itemRole}]`
     );
-    if (!item || !this.$items.includes(item)) return null;
-    return { item, index: this.$items.indexOf(item) };
+    if (!item) return null;
+    const items = this.$items;
+    const index = items.indexOf(item);
+    return index >= 0 ? { item, index } : null;
   }
 
   protected _activate(item: Option, index: number) {
-    if (!this.bare) {
-      const previous = item.selected;
-      if (this.multiple) {
-        item.selected = !item.selected;
-        this._selectionSet();
-      } else {
-        this.selectItem(item);
-      }
-      if (previous !== item.selected) {
-        this.dispatchEvent(
-          new Event('input', { bubbles: true, composed: true })
-        );
-        this.dispatchEvent(new Event('change', { bubbles: true }));
-      }
-    }
+    if (!this.bare) this._activateSelection(item);
     this.dispatchEvent(
       new CustomEvent('select', {
         detail: { item, index },
