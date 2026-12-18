@@ -35,6 +35,20 @@ import '@vollowx/seele/m3/chip/filter-chip.js';
   <md-filter-chip elevated>Modern</md-filter-chip>
   <md-filter-chip elevated>Didone</md-filter-chip>
 </md-chip-set>
+
+<br />
+
+<md-chip-set multiple>
+  <md-filter-chip>
+    <iconify-icon icon="material-symbols:music-note-2" slot="icon"></iconify-icon>
+    Music
+  </md-filter-chip>
+  <md-filter-chip>
+    <iconify-icon icon="material-symbols:download" slot="icon"></iconify-icon>
+    <iconify-icon icon="material-symbols:task-alt" slot="icon-checked"></iconify-icon>
+    Downloads
+  </md-filter-chip>
+</md-chip-set>
 ```
 
 Note that only filter chips and input chips are provided, the assist and
