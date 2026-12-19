@@ -1,4 +1,4 @@
-import { html, PropertyValues } from 'lit';
+import { html, isServer, PropertyValues } from 'lit';
 import { query } from 'lit/decorators.js';
 
 import { getDirectionStep } from '../core/direction.js';
@@ -30,8 +30,9 @@ export class MenuList extends Popup {
     super();
     this[internals].role = 'application';
     this[internals].ariaRoleDescription = 'Menu';
-    this.addEventListener('keydown', this.#handleSubmenuKeyDown.bind(this));
     // You should set this to "Menu" in the language of your webpage
+    if (!isServer)
+      this.addEventListener('keydown', this.#handleSubmenuKeyDown.bind(this));
   }
 
   override [handleControlChange](
