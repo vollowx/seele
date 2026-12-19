@@ -1,19 +1,16 @@
 import { html } from 'lit';
-import { property, query, state } from 'lit/decorators.js';
+import { property, state } from 'lit/decorators.js';
 
 import '../popup/popup.js';
 import './list-box.js';
 
 import { Select } from '../../base/select.js';
-import type { M3Field } from '../field/field.js';
 
 export abstract class M3Select extends Select {
   @property({ type: String }) label = '';
   @property({ type: String, attribute: 'supporting-text' }) supportingText = '';
 
   @state() protected focused = false;
-
-  @query('md-filled-field, md-outlined-field') protected field!: M3Field;
 
   protected override renderListbox() {
     return html`

@@ -19,9 +19,9 @@ export class M3Tabs extends Tabs {
 
   static override styles = [tabsStyles];
 
-  override _selectTab(selectedTab: M3Tab) {
+  override _selectTab(selectedTab: M3Tab, dispatchEvent = false) {
     const previousTab = this.$tabs.find((t) => t.selected) as M3Tab | undefined;
-    super._selectTab(selectedTab);
+    super._selectTab(selectedTab, dispatchEvent);
 
     if (previousTab && previousTab !== selectedTab)
       selectedTab.animateIndicator(previousTab);

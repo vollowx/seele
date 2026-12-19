@@ -6,6 +6,7 @@ import { internals, updateInternals } from './mixins/internals-attached.js';
 
 const selected = Symbol('selected');
 const dirtySelected = Symbol('dirtySelected');
+export const setOptionSelected = Symbol('setOptionSelected');
 
 export class Option extends ListItem {
   override _role = 'option';
@@ -19,23 +20,43 @@ export class Option extends ListItem {
   }
   set selected(value: boolean) {
     const changed = this.selected !== value;
-    this[selected] = value;
-    this[dirtySelected] = true;
+    this[setOptionSelected](value);
     if (changed && !isServer && this.isConnected) {
       queueMicrotask(() => {
         this.dispatchEvent(
-          new Event('seele-selection-change', { bubbles: true })
+          new Event('option-selection-change', { bubbles: true })
         );
       });
     }
   }
 
+  [setOptionSelected](value: boolean) {
+    const previous = this.selected;
+    this[selected] = value;
+    this[dirtySelected] = true;
+    this.requestUpdate('selected', previous);
+  }
+
   @property({ type: Boolean, reflect: true, attribute: 'selected' })
   defaultSelected = false;
+
+  override connectedCallback() {
+    super.connectedCallback();
+    if (!isServer) {
+      this.dispatchEvent(new Event('option-change', { bubbles: true }));
+    }
+  }
 
   protected override updated(changed: Map<string, any>) {
     super.updated(changed);
     if (changed.has('selected')) this[updateInternals]();
+    if (
+      this.hasUpdated &&
+      this.isConnected &&
+      (changed.has('disabled') || changed.has('value'))
+    ) {
+      this.dispatchEvent(new Event('option-change', { bubbles: true }));
+    }
   }
 
   override [updateInternals]() {
@@ -54,6 +75,9 @@ export class Option extends ListItem {
     super.attributeChangedCallback(name, old, value);
     if (name === 'selected' && !this[dirtySelected]) {
       this.setDefaultSelection(value !== null);
+      if (this.isConnected) {
+        this.dispatchEvent(new Event('option-change', { bubbles: true }));
+      }
     }
   }
 

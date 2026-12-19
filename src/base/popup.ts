@@ -94,7 +94,7 @@ export class Popup extends Attachable(InternalsAttached(LitElement)) {
     if (!changedProperties.has('open')) return;
     this.#syncTriggerAria();
     if (this.open) this.#show();
-    else this.#hide();
+    else this.#hide(changedProperties.get('open') === true);
   }
 
   override [autoAttachToParent] = false;
@@ -121,8 +121,11 @@ export class Popup extends Attachable(InternalsAttached(LitElement)) {
   #pointerPath: EventTarget[] = [];
 
   #handleRequestHide = () => {
-    if (this.open) {
-      this.hide();
+    if (this.open) this.hide();
+    else {
+      this.dispatchEvent(
+        new ToggleEvent('toggle', { oldState: 'open', newState: 'closed' })
+      );
     }
   };
 
@@ -265,10 +268,15 @@ export class Popup extends Attachable(InternalsAttached(LitElement)) {
       if (this.open) this._focusFirstInteractiveElement();
     });
   }
-  #hide() {
+  #hide(wasOpen = false) {
     this._cleanup();
 
     if (this.matches(':popover-open')) this.hidePopover();
+    else if (wasOpen) {
+      this.dispatchEvent(
+        new ToggleEvent('toggle', { oldState: 'open', newState: 'closed' })
+      );
+    }
 
     const lastFocused = this.#$lastFocused;
     this.#$lastFocused = null;
@@ -305,4 +313,26 @@ export class Popup extends Attachable(InternalsAttached(LitElement)) {
     this.#cleanupAutoUpdate?.();
     this.#cleanupAutoUpdate = undefined;
   }
+}
+
+export function closePopupOnFocusOut(
+  host: HTMLElement,
+  getPopup: () => Popup | null
+) {
+  host.addEventListener('focusout', (event: FocusEvent) => {
+    const popup = getPopup();
+    if (!popup?.open) return;
+
+    const target = event.relatedTarget as Node | null;
+    if (target && host.contains(target)) return;
+
+    if (target) {
+      popup.hide();
+      return;
+    }
+
+    requestAnimationFrame(() => {
+      if (!document.hasFocus()) popup.hide();
+    });
+  });
 }
