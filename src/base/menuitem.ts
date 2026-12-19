@@ -8,10 +8,9 @@ import {
   updateInternals,
 } from './mixins/internals-attached.js';
 import { Disableable } from './mixins/disableable.js';
+import type { MenuList } from './menulist.js';
 
 import { hiddenStyles } from './hidden-styles.css.js';
-
-import type { MenuList } from './menulist.js';
 
 export class MenuItem extends Disableable(InternalsAttached(LitElement)) {
   get displayText(): string {
@@ -31,7 +30,7 @@ export class MenuItem extends Disableable(InternalsAttached(LitElement)) {
     if (!this.hasAttribute('seele-base')) {
       this.setAttribute('seele-base', 'menuitem');
     }
-    this.ariaHasPopup = this.hasSubmenu ? 'menu' : null;
+    this[internals].ariaHasPopup = this.hasSubmenu ? 'menu' : null;
   }
 
   get $submenu(): MenuList | null {
