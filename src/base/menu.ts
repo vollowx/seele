@@ -278,8 +278,8 @@ export class Menu extends InternalsAttached(LitElement) {
     const focused = menu.listController.focusedItem;
     if (focused !== active) return;
     menu.listController.clearFocus();
-    menu.tabIndex = -1;
-    menu.focus({ preventScroll: true });
+    // menu.tabIndex = -1;
+    // menu.focus({ preventScroll: true });
   }
 
   #handlePointerDown(event: PointerEvent) {

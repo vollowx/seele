@@ -1,5 +1,8 @@
 import { ReactiveControllerHost, isServer } from 'lit';
-import { ListController, type ListControllerConfig } from './list-controller.js';
+import {
+  ListController,
+  type ListControllerConfig,
+} from './list-controller.js';
 
 export interface RovingListConfig<
   Item extends HTMLElement,
@@ -92,12 +95,17 @@ export class RovingListController<
     items: Item[]
   ) {
     if (this.enabled) {
-      if (prev !== next && next && this.hasFocusWithin) {
-        this.focusItem(next, items.indexOf(next), items);
-      }
       this.updateTabIndicies(items);
+      if (prev && prev !== next && next && this.hasFocusWithin) {
+        this._onFocus(next, items.indexOf(next), items);
+      }
     }
     super._onRevalidate(prev, next, items);
+  }
+
+  override clearFocus() {
+    super.clearFocus();
+    this.updateTabIndicies();
   }
 
   #updateObservedItems() {
@@ -129,7 +137,6 @@ export class RovingListController<
     const next = event.relatedTarget;
     if (!(next instanceof Node) || !this.host.contains(next)) {
       this.#hasFocusWithin = false;
-      if (this.enabled && !this.memory) this.updateTabIndicies();
     }
   };
 

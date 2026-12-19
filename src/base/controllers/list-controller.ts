@@ -95,9 +95,14 @@ export class ListController<
       : -1;
   }
 
-  focusItem(item: Item, index?: number, items?: Item[]): Item {
+  /**
+   * @returns `Item` if the currentItem is changed; `null` otherwise
+   */
+  focusItem(item: Item, index?: number, items?: Item[]): Item | null {
     const resolvedItems = items ?? this.items;
     const resolvedIndex = index ?? resolvedItems.indexOf(item);
+    if (this.focusedItem === item && this.#lastKnownIndex === resolvedIndex)
+      return null;
     this.setFocusedItem(item, resolvedIndex, resolvedItems);
     this._onFocus(item, resolvedIndex, resolvedItems);
     return item;
@@ -141,18 +146,19 @@ export class ListController<
   revalidateFocus() {
     const items = this.items;
     const prevItem = this.focusedItem;
+    const prevIndex = indexOfFocused(this, items);
     const fallbackIndex = Math.min(
       Math.max(this.#lastKnownIndex, 0),
       items.length - 1
     );
-    const prevIndex = indexOfFocused(this, items);
     const nextIndex = prevIndex >= 0 ? prevIndex : fallbackIndex;
     const nextItem = nextIndex >= 0 ? (items[nextIndex] ?? null) : null;
 
-    this.focusedItem = nextItem;
-    this.#lastKnownIndex = nextIndex;
-
-    if (nextItem !== prevItem && prevItem) this._onBlur(prevItem);
+    if (prevItem) {
+      this.focusedItem = nextItem;
+      this.#lastKnownIndex = nextIndex;
+      if (nextItem !== prevItem) this._onBlur(prevItem);
+    }
     this._onRevalidate(prevItem, nextItem, items);
   }
 
@@ -168,25 +174,25 @@ export class ListController<
     switch (event.key) {
       case 'Home':
         event.preventDefault();
-        return this.focusFirstItem(items) !== null;
+        this.focusFirstItem(items);
+        return true;
       case 'End':
         event.preventDefault();
-        return this.focusLastItem(items) !== null;
+        this.focusLastItem(items);
+        return true;
       case 'ArrowUp':
       case 'ArrowDown':
         event.preventDefault();
-        return (
-          this.focusSiblingItem(event.key === 'ArrowUp' ? -1 : 1, items) !==
-          null
-        ); // TODO: currently they won't be false anyway, since we're not
-           //       checking if next=current; should review this.
+        this.focusSiblingItem(event.key === 'ArrowUp' ? -1 : 1, items);
+        return true;
     }
 
     if (this.orientation === 'horizontal') {
       const step = getDirectionStep(event.key, 'horizontal', this.host);
       if (step !== 0) {
         event.preventDefault();
-        return this.focusSiblingItem(step, items) !== null;
+        this.focusSiblingItem(step, items);
+        return true;
       }
     }
     return false;
@@ -234,7 +240,8 @@ export function handleKeydownPagedNavigation<Item extends HTMLElement>(
   const pageSize = last - first + 1;
   const current = indexOfFocused(list, items);
   const isDown = event.key === 'PageDown';
-  const atBoundary = isDown ? current >= last : current <= first;
+  const atBoundary =
+    current >= 0 && (isDown ? current >= last : current <= first);
   const nextIndex = Math.max(
     0,
     Math.min(
@@ -278,7 +285,7 @@ export function createTypeahead<Item extends HTMLElement>(
     const match = (prefix: string) => {
       for (let i = 0; i < items.length; i++) {
         const idx = (start + i) % items.length;
-        const text = (items[idx][(labelGetter) || 'textContent'] ?? '')
+        const text = (items[idx][labelGetter || 'textContent'] ?? '')
           .trim()
           .toLowerCase();
         if (text.startsWith(prefix)) return idx;
