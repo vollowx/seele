@@ -45,7 +45,7 @@ export class ListBox extends SelectAPIMixin(FormAssociated(List)) {
 
   #savedTabIndex: string | null | undefined;
 
-  override _syncTabIndex() {
+  override _updateTabIndex() {
     if (this._disabled) {
       if (this.#savedTabIndex === undefined) {
         this.#savedTabIndex = this.getAttribute('tabindex');
@@ -57,13 +57,13 @@ export class ListBox extends SelectAPIMixin(FormAssociated(List)) {
       if (previous === null) this.removeAttribute('tabindex');
       else this.setAttribute('tabindex', previous);
     } else if (!this.bare) {
-      super._syncTabIndex();
+      super._updateTabIndex();
     }
   }
 
   override formDisabledCallback(disabled: boolean) {
     super.formDisabledCallback(disabled);
-    this._syncTabIndex();
+    this._updateTabIndex();
   }
 
   get currentIndex() {
