@@ -6,12 +6,15 @@ components:
 
 # seele
 
-seele is an extensible
-[Web Components][web-comps] library with a focus on accessibility and
-keyboard-control.
+seele is a generic and extensible [Web Components][web-comps] library with a
+focus on accessibility and keyboard-control.
 
-seele is an abbrev for "Standard Extensible Elements". Though having nothing to
-do with "souls", seele is pronounced /ˈzeːlə/, as it is in German.
+It provides base component classes, mixins and controllers for authoring
+components in the design you want, and also styled components in the [following
+design guideline(s)](#design-systems).
+
+_* seele is an abbrev for "Standard Extensible Elements". Though having nothing
+to do with "souls", seele is pronounced /ˈzeːlə/, as it is in German._
 
 <!-- @uncomment
 <md-button-link size="xl" style="width: 100%; margin-block-start: 8px" href="./m3/playground/">
