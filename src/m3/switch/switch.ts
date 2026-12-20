@@ -5,14 +5,11 @@ import { ToggleButton } from '../../base/toggle-button.js';
 
 import '../focus-ring/focus-ring.js';
 import '../ripple/ripple.js';
+import { isRTL } from '../../core/direction.js';
 import { M3Ripple } from '../ripple/ripple.js';
 
 import { switchStyles } from './switch-styles.css.js';
 import { targetStyles } from '../target-styles.css.js';
-
-function isRTL() {
-  return document.documentElement.dir === 'rtl';
-}
 
 /**
  * @tag md-switch
@@ -87,7 +84,7 @@ export class M3Switch extends ToggleButton {
   };
 
   #handlePointerMove = (e: PointerEvent) => {
-    const diff = (isRTL() ? -1 : 1) * (e.clientX - this.#pointerDownX);
+    const diff = (isRTL(this) ? -1 : 1) * (e.clientX - this.#pointerDownX);
 
     this._ignoreClick = true;
 
@@ -114,7 +111,8 @@ export class M3Switch extends ToggleButton {
       thumbRect.width / 2 -
       trackRect.left -
       trackRect.width / 2;
-    const shouldBeChecked = (diff >= 0 && !isRTL()) || (diff < 0 && isRTL());
+    const rtl = isRTL(this);
+    const shouldBeChecked = (diff >= 0 && !rtl) || (diff < 0 && rtl);
 
     this.$thumb!.style.setProperty('--_thumb-diff-pointer', '');
     this.$thumb!.style.setProperty('--_thumb-diameter', '');

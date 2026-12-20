@@ -2,11 +2,15 @@ import { LitElement, PropertyValues, html, isServer } from 'lit';
 import { property, queryAssignedElements } from 'lit/decorators.js';
 
 import { focusVisible, setFocusVisible } from '../core/focus.js';
+import { getDirectionStep } from '../core/direction.js';
+import { whenReady } from '../core/when-ready.js';
 import { internals, InternalsAttached } from './mixins/internals-attached.js';
 import {
-  ListController,
-  rovingFocusPreset,
+  createTypeahead,
+  handleKeydownPagedNavigation,
+  setupPointerActivation,
 } from './controllers/list-controller.js';
+import { RovingListController } from './controllers/roving-list-controller.js';
 
 import type { MenuItem } from './menuitem.js';
 
@@ -61,16 +65,16 @@ export class Menu extends InternalsAttached(LitElement) {
   override render() {
     return html`<slot
       part="items"
-      @slotchange=${this.listController.handleSlotChange}
+      @slotchange=${this.#handleSlotChange}
     ></slot>`;
   }
 
   protected override updated(changed: PropertyValues<this>) {
     super.updated(changed);
     if (changed.has('bare') && !isServer) {
+      this.listController.enabled = !this.bare;
       if (this.bare) {
         this.clearHoverTimers();
-        this.listController.resetFocusTracking();
       } else {
         const root = this.getRootNode();
         const active =
@@ -78,26 +82,29 @@ export class Menu extends InternalsAttached(LitElement) {
             ? root.activeElement
             : null;
         const item = this.$items.find((entry) => entry === active);
-        if (item) this.listController.trackItem(item);
-        this.listController.requestReconcile();
+        if (item) this.listController.setFocusedItem(item);
+        this.listController.requestFocusRevalidation();
       }
     }
-  }
-
-  protected override firstUpdated() {
-    this.#rovingFocusPreset.rearrange();
   }
 
   constructor() {
     super();
     this[internals].role = 'menu';
     if (!isServer) {
-      this.addEventListener('keydown', this.handleKeyDown.bind(this));
+      this.addEventListener('keydown', this.handleKeydown.bind(this));
       this.addEventListener('pointerover', this.#handlePointerOver.bind(this));
       this.addEventListener('pointerout', this.#handlePointerOut.bind(this));
-      this.addEventListener('click', this.#handleClick.bind(this));
       this.addEventListener('pointerdown', this.#handlePointerDown.bind(this));
-      this.addEventListener('pointerup', this.#handlePointerUp.bind(this));
+      setupPointerActivation(
+        this,
+        (event) => this.#getItemFromEvent(event),
+        (item, index) => {
+          this.clearHoverTimers();
+          this.#activateOrOpen(item, index);
+        },
+        (item, event) => !(event.pointerType === 'mouse' && item.hasSubmenu)
+      );
     }
   }
 
@@ -106,95 +113,61 @@ export class Menu extends InternalsAttached(LitElement) {
     super.disconnectedCallback();
   }
 
-  readonly #rovingFocusPreset = rovingFocusPreset<MenuItem>(
-    () => this.listController,
-    () => !this.bare
-  );
-  private readonly listController = new ListController<MenuItem>(this, {
-    isItem: (item: HTMLElement): item is MenuItem =>
-      item.getAttribute('seele-base') === 'menuitem' &&
-      !item.hasAttribute('disabled') &&
-      !item.hidden,
-    getPossibleItems: () => this.slotItems,
-    blurItem: (item: MenuItem) => {
-      if (!this.bare) item.tabIndex = -1;
-    },
-    focusItem: (item: MenuItem) => {
-      item.tabIndex = 0;
-      item.focus({ preventScroll: true });
+  readonly listController = new RovingListController<MenuItem>(this, {
+    getItems: () =>
+      (this.slotItems ?? []).filter(
+        (item): item is MenuItem =>
+          item.getAttribute('seele-base') === 'menuitem' &&
+          !item.hasAttribute('disabled') &&
+          !item.hidden
+      ),
+    wrap: true,
+    observeAttributes: () => this.slotItems ?? [],
+    onFocus: (item: MenuItem, index: number) => {
       if (focusVisible) item.scrollIntoView({ block: 'nearest' });
       this.dispatchEvent(
         new CustomEvent('item-focus', {
-          detail: { item, index: this.$items.indexOf(item) },
+          detail: { item, index },
           bubbles: true,
           composed: true,
         })
       );
     },
-    wrapNavigation: () => true,
-    ...this.#rovingFocusPreset,
   });
+  readonly #typeahead = createTypeahead(this.listController);
 
-  handleKeyDown(event: KeyboardEvent) {
+  #handleSlotChange = () => {
+    this.listController.handleSlotchange();
+    const undefinedItems = (this.slotItems ?? []).filter((el) =>
+      el.matches(':not(:defined)')
+    );
+    if (undefinedItems.length) {
+      whenReady(...undefinedItems).then(() => {
+        if (this.isConnected) this.listController.requestFocusRevalidation();
+      });
+    }
+  };
+
+  handleKeydown(event: KeyboardEvent) {
     if (event.defaultPrevented || this.bare) return;
 
     this.clearHoverTimers();
-    const action = getActionFromKey(event);
     const items = this.$items;
-    const currentIndex = this.listController.currentIndex;
-    const maxIndex = items.length - 1;
 
-    switch (action) {
-      case MenuAction.First:
-        event.preventDefault();
-        this.listController.focusFirstItem();
-        return;
-      case MenuAction.Last:
-        event.preventDefault();
-        this.listController.focusLastItem();
-        return;
-      case MenuAction.PageUp:
-      case MenuAction.PageDown: {
-        event.preventDefault();
-        const { first, last, pageSize } = getVisibleItems(this, items);
-        const isDown = action === MenuAction.PageDown;
+    if (this.listController.handleKeydown(event, items)) return;
+    if (handleKeydownPagedNavigation(this.listController, event, items)) return;
+    if (this.#typeahead(event, items)) return;
 
-        const boundary = isDown ? last : first;
-        const atBoundary = isDown
-          ? currentIndex >= last
-          : currentIndex <= first;
-        const step = isDown ? pageSize : -pageSize;
+    const currentItem = this.listController.focusedItem;
+    const currentIndex = currentItem ? items.indexOf(currentItem) : -1;
+    if (currentIndex < 0) return;
 
-        const nextIndex = atBoundary ? currentIndex + step : boundary;
-
-        this.listController.focusItem(
-          items[Math.max(0, Math.min(maxIndex, nextIndex))]
-        );
-        return;
-      }
-      case MenuAction.Next:
-        event.preventDefault();
-        this.listController.focusNextItem();
-        return;
-      case MenuAction.Previous:
-        event.preventDefault();
-        this.listController.focusPreviousItem();
-        return;
-      case MenuAction.CloseSelect:
-        event.preventDefault();
-        if (currentIndex >= 0) {
-          this.#activateOrOpen(items[currentIndex], currentIndex);
-        }
-        return;
-      case MenuAction.Open:
-        event.preventDefault();
-        if (currentIndex >= 0) {
-          items[currentIndex].openSubmenu();
-        }
-        return;
-      case MenuAction.Type:
-        this.listController.handleType(event.key);
-        return;
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      this.#activateOrOpen(items[currentIndex], currentIndex);
+    } else if (getDirectionStep(event.key, 'horizontal', this) === 1) {
+      event.preventDefault();
+      items[currentIndex].openSubmenu();
     }
   }
 
@@ -210,16 +183,16 @@ export class Menu extends InternalsAttached(LitElement) {
   #handlePointerOver(event: PointerEvent) {
     if (this.bare) return;
     if (event.pointerType === 'pen') {
-      const item = this.#getItemFromEvent(event);
-      if (item && this.currentIndex !== item.index) {
+      const hit = this.#getItemFromEvent(event);
+      if (hit && this.listController.focusedItem !== hit.item) {
         setFocusVisible(false);
-        this.listController.focusItem(item.item);
+        this.listController.focusItem(hit.item, hit.index);
       }
       return;
     }
     if (event.pointerType !== 'mouse') return;
-    const item = this.#getPointerItem(event);
-    if (!item) {
+    const item = this.#findSlottedItem(event);
+    if (!item || item.hidden) {
       if (
         this.slotItems.some(
           (entry) =>
@@ -304,66 +277,36 @@ export class Menu extends InternalsAttached(LitElement) {
     const menu = active.parentElement?.closest('md-menu-list')?.$menu ?? this;
     const focused = menu.listController.focusedItem;
     if (focused !== active) return;
-    menu.listController.blurItem(focused);
-    menu.tabIndex = -1;
-    menu.focus({ preventScroll: true });
+    menu.listController.clearFocus();
+    // menu.tabIndex = -1;
+    // menu.focus({ preventScroll: true });
   }
 
-  #handleClick(event: MouseEvent) {
-    if (this.#suppressClick) {
-      this.#suppressClick = false;
-      return;
-    }
-
-    const item = this.#getItemFromEvent(event);
-    if (!item) return;
-
-    this.#activateOrOpen(item.item, item.index);
-  }
-
-  #suppressClick = false;
   #handlePointerDown(event: PointerEvent) {
-    this.#suppressClick = false;
     if (this.bare || event.pointerType !== 'mouse' || event.button !== 0)
       return;
-    const item = this.#getItemFromEvent(event);
-    if (!item?.item.hasSubmenu) return;
+    const hit = this.#getItemFromEvent(event);
+    if (!hit?.item.hasSubmenu) return;
     this.clearHoverTimers();
     for (const entry of this.slotItems) {
-      if (entry !== item.item) entry.$submenu?.hide();
+      if (entry !== hit.item) entry.$submenu?.hide();
     }
-    item.item.openSubmenu(false);
+    hit.item.openSubmenu(false);
   }
 
-  #handlePointerUp(event: PointerEvent) {
-    if (event.pointerType === 'touch') return;
-    if (event.button !== 0) return;
-
-    const item = this.#getItemFromEvent(event);
-    if (!item) return;
-
-    // Ignore the `click` that follows a mouse release on an item.
-    this.#suppressClick = true;
-    window.setTimeout(() => (this.#suppressClick = false), 0);
-    if (event.pointerType === 'mouse' && item.item.hasSubmenu) return;
-    this.clearHoverTimers();
-    this.#activateOrOpen(item.item, item.index);
-  }
-
-  #getPointerItem(event: Event) {
+  #findSlottedItem(event: Event): MenuItem | null {
     const item = (event.target as HTMLElement).closest<MenuItem>(
       '[seele-base=menuitem]'
     );
-    if (!item || item.hidden || !this.slotItems.includes(item)) return null;
-    return item;
+    return item && this.slotItems.includes(item) ? item : null;
   }
 
   #getItemFromEvent(event: Event) {
-    const item = (event.target as HTMLElement).closest<MenuItem>(
-      '[seele-base=menuitem]'
-    );
-    if (!item || !this.$items.includes(item)) return null;
-    return { item, index: this.$items.indexOf(item) };
+    const item = this.#findSlottedItem(event);
+    if (!item) return null;
+    const items = this.$items;
+    const index = items.indexOf(item);
+    return index >= 0 ? { item, index } : null;
   }
 
   // Submenu items open their submenu instead of activating, for every
@@ -392,81 +335,4 @@ export class Menu extends InternalsAttached(LitElement) {
       new Event('request-popup-hide', { bubbles: true, composed: true })
     );
   }
-}
-
-// Might as well be used in listbox, so let's keep it for now
-// Reference: https://www.w3.org/WAI/ARIA/apg/patterns/combobox/examples/combobox-select-only/
-export enum MenuAction {
-  Close = -11,
-  CloseSelect = -10,
-  First = 1,
-  Last,
-  Next,
-  Open,
-  PageDown,
-  PageUp,
-  Previous,
-  Select,
-  Type,
-}
-
-export function getActionFromKey(event: KeyboardEvent): MenuAction | null {
-  const { key, altKey, ctrlKey, metaKey } = event;
-
-  if (key === 'Escape') return MenuAction.Close;
-  if (key === 'Enter' || key === ' ') return MenuAction.CloseSelect;
-
-  if (key === 'Home') return MenuAction.First;
-  if (key === 'End') return MenuAction.Last;
-  if (key === 'PageUp') return MenuAction.PageUp;
-  if (key === 'PageDown') return MenuAction.PageDown;
-
-  if (key === 'ArrowRight') return MenuAction.Open;
-
-  if (key === 'ArrowUp' && altKey) return MenuAction.CloseSelect;
-  if (key === 'ArrowDown' && !altKey) return MenuAction.Next;
-  if (key === 'ArrowUp' && !altKey) return MenuAction.Previous;
-
-  if (
-    key === 'Backspace' ||
-    key === 'Clear' ||
-    (key.length === 1 && key !== ' ' && !altKey && !ctrlKey && !metaKey)
-  ) {
-    return MenuAction.Type;
-  }
-
-  return null;
-}
-
-export function getVisibleItems(container: HTMLElement, items: HTMLElement[]) {
-  if (!items.length) return { first: 0, last: 0, pageSize: 1 };
-
-  const containerRect = container.getBoundingClientRect();
-  const style = window.getComputedStyle(container);
-
-  const paddingTop = parseFloat(style.scrollPaddingTop) || 0;
-  const paddingBottom = parseFloat(style.scrollPaddingBottom) || 0;
-  const top = containerRect.top + container.clientTop + paddingTop;
-  const bottom = top + container.clientHeight - paddingTop - paddingBottom;
-
-  let first = -1;
-  let last = -1;
-
-  for (let i = 0; i < items.length; i++) {
-    const itemRect = items[i].getBoundingClientRect();
-
-    if (itemRect.top < bottom && itemRect.bottom > top) {
-      if (first === -1) first = i;
-      last = i;
-    } else if (first !== -1) {
-      break;
-    }
-  }
-
-  if (first === -1) {
-    return { first: 0, last: 0, pageSize: 1 };
-  }
-
-  // pageSize is the span of visible items
-  return { first, last, pageSize: Math.max(1, last - first + 1) };
 }

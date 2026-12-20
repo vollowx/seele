@@ -1,6 +1,7 @@
-import { html, PropertyValues } from 'lit';
+import { html, isServer, PropertyValues } from 'lit';
 import { query } from 'lit/decorators.js';
 
+import { getDirectionStep } from '../core/direction.js';
 import { whenReady } from '../core/when-ready.js';
 import { internals } from './mixins/internals-attached.js';
 import { handleControlChange } from './mixins/attachable.js';
@@ -29,8 +30,9 @@ export class MenuList extends Popup {
     super();
     this[internals].role = 'application';
     this[internals].ariaRoleDescription = 'Menu';
-    this.addEventListener('keydown', this.#handleSubmenuKeyDown.bind(this));
     // You should set this to "Menu" in the language of your webpage
+    if (!isServer)
+      this.addEventListener('keydown', this.#handleSubmenuKeyDown.bind(this));
   }
 
   override [handleControlChange](
@@ -54,11 +56,13 @@ export class MenuList extends Popup {
     }
   }
 
-  // ArrowLeft closes the submenu and returns focus to its parent item. Handled
-  // here (not in `Menu`) so a nested `md-menu-list` closes itself without the
-  // parent menu-list also reacting.
+  // Logical back key closes the submenu and returns focus to its parent item.
+  // Handled here (not in `Menu`) so a nested `md-menu-list` closes itself
+  // without the parent menu-list also reacting.
   #handleSubmenuKeyDown(e: KeyboardEvent) {
-    if (e.key !== 'ArrowLeft' || !this.open) return;
+    if (!this.open || getDirectionStep(e.key, 'horizontal', this) !== -1) {
+      return;
+    }
     if (!(this.$control instanceof MenuItem)) return;
     e.preventDefault();
     e.stopPropagation();

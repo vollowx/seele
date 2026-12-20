@@ -51,7 +51,7 @@ export class ListItem extends FormAssociated(InternalsAttached(LitElement)) {
   }
 
   // Prevent `Disableable` mixin from making this tabbable.
-  override _syncTabIndex(): void {}
+  override _updateTabIndex(): void {}
 
   override focus(): void {
     this.focused = true;

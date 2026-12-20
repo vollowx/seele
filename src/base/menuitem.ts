@@ -1,4 +1,5 @@
 import { LitElement } from 'lit';
+import { isRTL } from '../core/direction.js';
 
 import {
   InternalsAttached,
@@ -7,10 +8,9 @@ import {
   updateInternals,
 } from './mixins/internals-attached.js';
 import { Disableable } from './mixins/disableable.js';
+import type { MenuList } from './menulist.js';
 
 import { hiddenStyles } from './hidden-styles.css.js';
-
-import type { MenuList } from './menulist.js';
 
 export class MenuItem extends Disableable(InternalsAttached(LitElement)) {
   get displayText(): string {
@@ -19,15 +19,10 @@ export class MenuItem extends Disableable(InternalsAttached(LitElement)) {
 
   static override styles = [hiddenStyles];
 
-  // Accessibility tools, particularly Narrator, only fires `click` event on
-  // elements that have listeners for them.
-  // #handleDummy() {}
-  // TODO: test if it is still needed after items being directly focused
   constructor() {
     super();
     this[internals].role = 'menuitem';
-    this[updateInternals]?.();
-    // if (!isServer) this.addEventListener('click', this.#handleDummy);
+    this[updateInternals]();
   }
 
   override connectedCallback() {
@@ -35,7 +30,7 @@ export class MenuItem extends Disableable(InternalsAttached(LitElement)) {
     if (!this.hasAttribute('seele-base')) {
       this.setAttribute('seele-base', 'menuitem');
     }
-    this.ariaHasPopup = this.hasSubmenu ? 'menu' : null;
+    this[internals].ariaHasPopup = this.hasSubmenu ? 'menu' : null;
   }
 
   get $submenu(): MenuList | null {
@@ -61,7 +56,8 @@ export class MenuItem extends Disableable(InternalsAttached(LitElement)) {
   openSubmenu(focus = true) {
     const submenu = this.$submenu;
     if (!submenu) return;
-    submenu.align = 'right-start';
+    submenu.align = isRTL(this) ? 'left-start' : 'right-start';
+    submenu.offset = 4;
     submenu.attach(this);
     if (focus && submenu.open) submenu.$menu?.focusFirstItem();
     else if (focus) submenu.show();
