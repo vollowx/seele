@@ -25,7 +25,7 @@ export class Tabs extends LitElement {
     ];
   }
 
-  readonly #list = new RovingListController<Tab>(this, {
+  readonly listController = new RovingListController<Tab>(this, {
     getItems: () => this.$tabs.filter((t) => !t.disabled),
     orientation: 'horizontal',
     wrap: true,
@@ -90,29 +90,29 @@ export class Tabs extends LitElement {
       ? this.$tabs.find((t) => t.value === this.selected)
       : undefined;
     if (targetTab) this._selectTab(targetTab);
-    this.#list.handleSlotchange();
+    this.listController.handleSlotchange();
   };
 
   #handleKeyDown(event: KeyboardEvent) {
     if (!(event.target as Element).closest('[seele-base=tab]')) return;
-    const tabs = this.#list.items;
+    const tabs = this.listController.items;
     if (!tabs.length) return;
 
-    if (this.#list.handleKeydown(event, tabs)) {
+    if (this.listController.handleKeydown(event, tabs)) {
       event.stopPropagation();
-      if (this.switch === 'auto' && this.#list.focusedItem) {
-        this._selectTab(this.#list.focusedItem, true);
+      if (this.switch === 'auto' && this.listController.focusedItem) {
+        this._selectTab(this.listController.focusedItem, true);
       }
       return;
     }
 
     if (
       (event.key === 'Enter' || event.key === ' ') &&
-      this.#list.focusedItem
+      this.listController.focusedItem
     ) {
       event.preventDefault();
       event.stopPropagation();
-      this._selectTab(this.#list.focusedItem, true);
+      this._selectTab(this.listController.focusedItem, true);
     }
   }
 
@@ -125,7 +125,7 @@ export class Tabs extends LitElement {
   }
 
   focusTab(tab: Tab) {
-    this.#list.focusItem(tab);
+    this.listController.focusItem(tab);
   }
 
   protected _selectTab(selectedTab: Tab, dispatchEvent = false) {
@@ -140,8 +140,8 @@ export class Tabs extends LitElement {
         panel.selected = panel.value === selectedTab.value;
       }
     });
-    this.#list.setFocusedItem(selectedTab);
-    this.#list.updateTabIndicies();
+    this.listController.setFocusedItem(selectedTab);
+    this.listController.updateTabIndicies();
 
     if (dispatchEvent)
       this.dispatchEvent(

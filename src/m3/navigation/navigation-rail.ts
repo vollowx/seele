@@ -13,7 +13,7 @@ export class M3NavigationRail extends LitElement {
     return [...this.querySelectorAll('md-nav-rail-item')];
   }
 
-  readonly #list = new RovingListController<HTMLElement>(this, {
+  readonly listController = new RovingListController<HTMLElement>(this, {
     getItems: () => getAllFocusables(this.renderRoot),
     wrap: true,
     observeAttributes: true,
@@ -23,24 +23,29 @@ export class M3NavigationRail extends LitElement {
   override render() {
     return html`
       <div class="actions">
-        <slot name="menu" @slotchange=${this.#list.handleSlotchange}></slot>
-        <slot name="fab" @slotchange=${this.#list.handleSlotchange}></slot>
+        <slot name="menu"></slot>
+        <slot name="fab"></slot>
       </div>
       <div class="items">
-        <slot @slotchange=${this.#list.handleSlotchange}></slot>
+        <slot></slot>
       </div>
     `;
   }
 
   constructor() {
     super();
-    if (!isServer)
-      this.addEventListener('keydown', this.#handleKeydown);
+    if (!isServer) this.addEventListener('keydown', this.#handleKeydown);
+  }
+
+  protected override firstUpdated() {
+    this.renderRoot.addEventListener(
+      'slotchange',
+      this.listController.handleSlotchange
+    );
   }
 
   #handleKeydown(event: KeyboardEvent) {
-    if (!event.defaultPrevented)
-      this.#list.handleKeydown(event);
+    if (!event.defaultPrevented) this.listController.handleKeydown(event);
   }
 }
 
