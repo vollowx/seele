@@ -13,6 +13,7 @@ import { navigationRailItemStyles } from './navigation-rail-item-styles.css.js';
 export class M3NavigationRailItem extends Button {
   @property() label = '';
   @property({ type: Boolean, reflect: true }) active = false;
+  @property({ type: Boolean, reflect: true }) expanded = false;
 
   @query('md-focus-ring') $focusRing!: M3FocusRing | null;
   @query('md-ripple') $ripple!: M3Ripple | null;
@@ -27,9 +28,13 @@ export class M3NavigationRailItem extends Button {
         </div>
         <slot aria-hidden="true"></slot>
         <slot aria-hidden="true" name="active"></slot>
-        <span class="label-inside">${this.label}</span>
+        <div class="label-wrapper" aria-hidden="true">
+          <span class="label-inside">${this.label}</span>
+        </div>
       </div>
-      <span class="label-outside">${this.label}</span>
+      <div class="label-outside-wrapper" aria-hidden="true">
+        <span class="label-outside">${this.label}</span>
+      </div>
     `;
   }
 

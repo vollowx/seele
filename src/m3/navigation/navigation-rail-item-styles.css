@@ -1,20 +1,24 @@
 :host {
+  box-sizing: border-box;
   color: var(--md-sys-color-on-surface-variant);
   cursor: pointer;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: 40px 1fr;
-  justify-content: flex-start;
+  max-width: 100%;
   outline: 0;
   position: relative;
-  width: max-content;
+  width: 100%;
 }
 
 .pill-root {
   display: grid;
-  grid-template-areas: '. start icon . label end .';
-  grid-template-columns: 20px 16px 24px 0 0fr 16px 20px;
+  grid-template-areas: 'start icon . label end';
+  grid-template-columns: 16px 24px 0px 0fr 16px;
   grid-template-rows: 32px;
-  place-self: center;
+  max-width: 100%;
+  align-self: center;
+  justify-self: var(--_pill-justify);
   position: relative;
 }
 
@@ -23,38 +27,77 @@
   grid-column: start-start / end-end;
   grid-row: 1;
   position: relative;
+  z-index: 1;
 }
 
 ::slotted(*) {
   block-size: 1em;
   fill: currentcolor;
   font-size: 24px;
+  grid-area: icon;
   inline-size: 1em;
   place-self: center;
   position: absolute;
+  z-index: 2;
 }
 ::slotted([slot='active']) {
   opacity: 0;
 }
 
-.label-inside {
-  font: var(--md-sys-typography-label-large);
-  display: none;
+.label-wrapper {
+  align-self: center;
+  display: flex;
+  grid-area: label;
+  justify-content: end;
+  justify-self: start;
+  max-width: 100%;
+  min-width: 0;
+  opacity: 0;
+  overflow: hidden;
+  pointer-events: none;
+  position: relative;
+  visibility: hidden;
+  z-index: 2;
 }
 
-.label-outside {
-  display: block;
-  font: var(--md-sys-typography-label-medium);
+.label-inside {
+  display: -webkit-box;
+  flex-shrink: 0;
+  font: var(--md-sys-typography-label-large);
+  /* 104px = 20px outer + 16px start + 24px icon + 8px gap + 16px end + 20px outer */
+  max-width: calc(var(--md-nav-rail-expanded-width) - 104px);
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  width: max-content;
+  overflow-wrap: anywhere;
+}
+
+.label-outside-wrapper {
+  display: grid;
   grid-template-rows: 1fr;
+  justify-self: start;
+  margin-inline: calc(var(--_inline-padding) * -1);
+  opacity: 1;
   overflow: hidden;
   pointer-events: none;
   text-align: center;
-  width: 96px;
-  word-break: break-word;
+  visibility: visible;
+  width: var(--md-nav-rail-collapsed-width);
+}
+
+.label-outside {
+  display: -webkit-box;
+  font: var(--md-sys-typography-label-medium);
+  min-height: 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow-wrap: anywhere;
 }
 
 :host([active]) {
-  .pill {
+  .pill-root {
     color: var(--md-sys-color-on-secondary-container);
   }
   md-ripple {
@@ -70,5 +113,69 @@
 
   .label-outside {
     color: var(--md-sys-color-secondary);
+  }
+}
+
+:host([expanded]) {
+  grid-template-rows: 56px 0fr;
+
+  .pill-root {
+    grid-template-columns: 16px 24px 8px 1fr 16px;
+    grid-template-rows: 56px;
+  }
+
+  .label-wrapper {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .label-outside-wrapper {
+    grid-template-rows: 0fr;
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :host {
+    transition: grid-template-rows var(--_morph-duration)
+      var(--_morph-easing) 0s;
+  }
+
+  .pill-root {
+    transition:
+      grid-template-columns var(--_morph-duration)
+        var(--_morph-easing) 0s,
+      grid-template-rows var(--_morph-duration)
+        var(--_morph-easing) 0s;
+  }
+
+  .label-wrapper {
+    transition:
+      opacity 95ms ease-in-out 0s,
+      visibility 0s linear 95ms;
+  }
+
+  .label-outside-wrapper {
+    transition:
+      grid-template-rows var(--_morph-duration)
+        var(--_morph-easing) 0s,
+      opacity 70ms ease-out 100ms;
+  }
+
+  :host([expanded]) {
+    .label-wrapper {
+      transition:
+        opacity 80ms ease-out 120ms,
+        visibility 0s linear 120ms;
+    }
+
+    .label-outside-wrapper {
+      transition:
+        grid-template-rows var(--_morph-duration)
+          var(--_morph-easing) 0s,
+        opacity 95ms ease-in-out 0s,
+        visibility 0s linear 95ms;
+    }
   }
 }

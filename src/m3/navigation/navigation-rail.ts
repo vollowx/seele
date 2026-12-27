@@ -1,5 +1,5 @@
-import { LitElement, html, isServer } from 'lit';
-import { customElement } from 'lit/decorators.js';
+import { LitElement, html, isServer, PropertyValues } from 'lit';
+import { customElement, property } from 'lit/decorators.js';
 
 import { RovingListController } from '../../base/controllers/roving-list-controller.js';
 import { getAllFocusables } from '../../core/focus.js';
@@ -9,6 +9,11 @@ import { navigationRailStyles } from './navigation-rail-styles.css.js';
 
 @customElement('md-nav-rail')
 export class M3NavigationRail extends LitElement {
+  @property({ type: Boolean, reflect: true }) expanded = false;
+  @property({ type: Boolean, reflect: true }) centered = false;
+  @property({ type: Boolean, reflect: true, attribute: 'wide-indicator' })
+  wideIndicator = false;
+
   get $items(): Array<M3NavigationRailItem> {
     return [...this.querySelectorAll('md-nav-rail-item')];
   }
@@ -38,11 +43,34 @@ export class M3NavigationRail extends LitElement {
   }
 
   protected override firstUpdated() {
-    this.renderRoot.addEventListener(
-      'slotchange',
-      this.listController.handleSlotchange
+    this.renderRoot.addEventListener('slotchange', this.#handleSlotchange);
+    this.#updateItemsExpanded();
+  }
+
+  expand() {
+    this.expanded = true;
+  }
+
+  collapse() {
+    this.expanded = false;
+  }
+
+  protected override updated(changed: PropertyValues<this>) {
+    if (changed.has('expanded')) {
+      this.#updateItemsExpanded();
+    }
+  }
+
+  #updateItemsExpanded() {
+    this.$items.forEach((item) =>
+      item.toggleAttribute('expanded', this.expanded)
     );
   }
+
+  #handleSlotchange = () => {
+    this.listController.handleSlotchange();
+    this.#updateItemsExpanded();
+  };
 
   #handleKeydown(event: KeyboardEvent) {
     if (!event.defaultPrevented) this.listController.handleKeydown(event);

@@ -29,9 +29,11 @@ import '@vollowx/seele/m3/navigation/navigation-rail.js';
 
 ### Properties
 
-| name      | description                      |
-| ---       | ---                              |
-| `$items`  | All `md-nav-rail-item` elements  |
+| name      | description                                      |
+| ---       | ---                                              |
+| `$items`  | All `md-nav-rail-item` elements                  |
+| `expanded` | Reflected boolean; expands the nav rail         |
+| `centered` | Reflected boolean; centers nav items vertically |
 
 ## `M3NavigationRailItem`
 

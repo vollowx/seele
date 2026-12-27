@@ -1,15 +1,23 @@
 :host {
+  --md-nav-rail-collapsed-width: 96px;
+  --md-nav-rail-expanded-width: 220px;
+  --_inline-padding: 20px;
+  --_pill-justify: start;
+  --_morph-duration: var(--md-sys-motion-spatial-default-duration);
+  --_morph-easing: var(--md-sys-motion-spatial-default);
+
   background-color: var(--md-sys-color-surface-container);
   box-sizing: border-box;
   height: 100%;
-  overflow: hidden auto;
-  width: 96px;
+  width: var(--md-nav-rail-collapsed-width);
   display: grid;
   flex-shrink: 0;
   gap: 40px;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: min-content auto;
   justify-content: space-between;
-  overflow: visible;
+  overflow-y: auto;
+  overflow-x: clip;
   /* padding-top: 44px; */
   /* Documented as 44 but that includes the top app bar or system top bar */
   padding-block: 20px;
@@ -20,9 +28,11 @@
 
 .actions {
   display: grid;
+  justify-items: center;
+  justify-self: start;
+  min-width: var(--md-nav-rail-collapsed-width);
   position: sticky;
-  top: -44px;
-  place-self: center;
+  top: 0;
 }
 ::slotted(md-fab) {
   box-shadow: none;
@@ -38,9 +48,56 @@ slot:not([name]) {
   gap: 8px;
   grid-area: stack;
   list-style: none;
-  padding: 0;
+  padding-block: 0;
+  padding-inline: var(--_inline-padding);
   position: relative;
+}
+:host([centered]) {
+  grid-template-rows: 1fr;
+  grid-template-areas: 'rail';
+}
+
+:host([centered]) .actions {
+  align-self: start;
+  grid-area: rail;
+  z-index: 1;
+}
+
+:host([centered]) .items {
+  grid-area: rail;
+}
+
+:host([centered]) slot:not([name]) {
+  justify-content: center;
+}
+
+:host([centered]) ::slotted([end]) {
+  margin-block-start: 0;
 }
 ::slotted([end]) {
   margin-block-start: auto;
+}
+
+:host([expanded]) {
+  width: var(--md-nav-rail-expanded-width);
+
+  slot:not([name]) {
+    gap: 0px;
+  }
+}
+
+:host([wide-indicator]) {
+  --_pill-justify: stretch;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :host {
+    transition: width var(--_morph-duration)
+      var(--_morph-easing) 0s;
+  }
+
+  slot:not([name]) {
+    transition: gap var(--_morph-duration)
+      var(--_morph-easing) 0s;
+  }
 }
