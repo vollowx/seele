@@ -2,13 +2,13 @@ image: archlinux
 oauth: pages.sr.ht/PAGES:RW
 packages:
     - npm
-    - bun
+    - pnpm
     - hut
 environment:
     site: lucaz.srht.site
 sources:
     - https://git.sr.ht/~lucaz/seele
-    - https://github.com/vollowx/seele-docs-skeleton
+    - https://git.sr.ht/~lucaz/seele-docs-skeleton
 triggers:
     - action: email
       condition: failure
@@ -16,19 +16,19 @@ triggers:
 tasks:
     - setup: |
              cd seele
-             bun install
+             pnpm install
     - build: |
              cd seele
-             bun run build
+             pnpm run build
              npm pack
     - setup-docs:  |
                    cd seele-docs-skeleton
-                   bun remove @vollowx/seele
-                   bun add ../seele/*.tgz
+                   pnpm remove @vollowx/seele
+                   pnpm add ../seele/*.tgz
                    cp -r ../seele/docs/ ./docs/
     - build-docs:  |
                    cd seele-docs-skeleton
-                   SK_SEELE_VERSION=HEAD SK_NOT_DIRTY=true bun run build
+                   SK_SEELE_VERSION=HEAD SK_NOT_DIRTY=true pnpm run build
     - pack-docs:   |
                    cd seele-docs-skeleton
                    tar -C _site -cvz . > site.tar.gz

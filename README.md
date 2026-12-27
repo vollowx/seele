@@ -36,7 +36,8 @@ What's the differences comparing to other projects?
 
 ## Getting started
 
-Check out [Installation](https://tideover.cc/seele/docs/#installation).
+Check out [Installation](https://tideover.cc/seele/docs/installation/)
+and [Usage](https://tideover.cc/seele/docs/usage/).
 
 ## Documentation
 
@@ -88,7 +89,7 @@ the minimum required version of seele_
 
 ## Other Information
 
-- [Roadmap](./docs/01-Roadmap.md)
+- [Roadmap](./docs/81-Roadmap.md)
 - [Contributing](./CONTRIBUTING.md)
 - [License (Apache-2.0)](./LICENSE)
 

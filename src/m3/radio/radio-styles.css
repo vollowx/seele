@@ -162,6 +162,10 @@
   fill: oklch(from var(--md-sys-color-on-surface) l c h / 38%);
 }
 
+md-ripple,
+md-focus-ring {
+  position: absolute;
+}
 md-focus-ring {
   height: 44px;
   inset: unset;

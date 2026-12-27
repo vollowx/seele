@@ -15,7 +15,8 @@
     "./*.js": {
       "types": "./src/*.d.ts",
       "default": "./src/*.js"
-    }
+    },
+    "./m3/styles/*.css": "./src/m3/styles/*.css"
   },
   "files": [
     "src/**/*.js",
