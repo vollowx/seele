@@ -4,7 +4,7 @@ import { isRTL } from '../core/direction.js';
 import {
   InternalsAttached,
   internals,
-  replaceStates,
+  toggleState,
   updateInternals,
 } from './mixins/internals-attached.js';
 import { Disableable } from './mixins/disableable.js';
@@ -50,7 +50,7 @@ export class MenuItem extends Disableable(InternalsAttached(LitElement)) {
   set submenuOpen(value: boolean) {
     if (this.#submenuOpen === value) return;
     this.#submenuOpen = value;
-    this[replaceStates](['submenu-open'], [value ? 'submenu-open' : null]);
+    this[toggleState]('submenu-open', value);
   }
 
   openSubmenu(focus = true) {

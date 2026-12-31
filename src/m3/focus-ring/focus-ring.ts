@@ -7,7 +7,7 @@ import { Attachable, handleControlChange } from '../../base/mixins/attachable.js
 import {
   InternalsAttached,
   internals,
-  replaceStates,
+  toggleState,
 } from '../../base/mixins/internals-attached.js';
 
 import { focusRingStyles } from './focus-ring-styles.css.js';
@@ -38,7 +38,7 @@ export class M3FocusRing extends Attachable(InternalsAttached(LitElement)) {
   }
 
   #handleFocusIn = () => {
-    this[replaceStates](['visible'], [focusVisible ? 'visible' : null]);
+    this[toggleState]('visible', focusVisible);
   };
   #handleFocusOut = () => {
     this[internals].states.delete('visible');

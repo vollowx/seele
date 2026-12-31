@@ -3,7 +3,7 @@ import { property } from 'lit/decorators.js';
 import {
   internals,
   InternalsAttachedInterface,
-  replaceStates,
+  toggleState,
   updateInternals,
 } from './internals-attached.js';
 
@@ -101,10 +101,8 @@ export const Disableable = <
     override [updateInternals]() {
       super[updateInternals]?.();
       this[internals].ariaDisabled = String(this.disabled);
-      this[replaceStates](
-        ['disabled', 'enabled'],
-        [this.disabled ? 'disabled' : 'enabled']
-      );
+      this[toggleState]('disabled', this.disabled);
+      this[toggleState]('enabled', !this.disabled);
     }
   }
 

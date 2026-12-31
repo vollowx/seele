@@ -4,7 +4,7 @@ import { FormAssociated } from './mixins/form-associated.js';
 import {
   InternalsAttached,
   internals,
-  replaceStates,
+  toggleState,
   updateInternals,
 } from './mixins/internals-attached.js';
 
@@ -191,7 +191,7 @@ export class Radio extends FormAssociated(InternalsAttached(LitElement)) {
   override [updateInternals](): void {
     this[internals].ariaChecked = String(this.checked);
     this[internals].ariaDisabled = String(this.disabled);
-    this[replaceStates](['checked'], [this.checked ? 'checked' : null]);
+    this[toggleState]('checked', this.checked);
   }
 
   #dispatchEvents() {

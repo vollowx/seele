@@ -2,14 +2,9 @@ import { property } from 'lit/decorators.js';
 import {
   internals,
   updateInternals,
-  replaceStates,
+  toggleState,
 } from './internals-attached.js';
 import { Button } from '../button.js';
-
-const PROPERTY_FROM_ARIA_PRESSED = {
-  true: 'checked',
-  false: 'unchecked',
-};
 
 export declare class ToggleableInterface {
   checked: boolean;
@@ -50,10 +45,8 @@ export const ButtonToggleMixin = <T extends Constructor<Button>>(
     override [updateInternals](): void {
       super[updateInternals]();
       this[internals].ariaPressed = this.checked ? 'true' : 'false';
-      this[replaceStates](
-        ['unchecked', 'checked'],
-        [PROPERTY_FROM_ARIA_PRESSED[this[internals].ariaPressed as 'true' | 'false']]
-      );
+      this[toggleState]('checked', this.checked);
+      this[toggleState]('unchecked', !this.checked);
 
       this[internals].setFormValue(this.checked ? 'on' : null);
     }

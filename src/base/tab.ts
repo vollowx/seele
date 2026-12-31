@@ -3,7 +3,7 @@ import { property } from 'lit/decorators.js';
 import {
   InternalsAttached,
   internals,
-  replaceStates,
+  toggleState,
 } from './mixins/internals-attached.js';
 
 export class Tab extends InternalsAttached(LitElement) {
@@ -37,9 +37,7 @@ export class Tab extends InternalsAttached(LitElement) {
     this.tabIndex = this.disabled ? -1 : this.selected ? 0 : -1;
     this[internals].ariaSelected = String(this.selected);
     this[internals].ariaDisabled = String(this.disabled);
-    this[replaceStates](
-      ['selected', 'disabled'],
-      [this.selected ? 'selected' : null, this.disabled ? 'disabled' : null]
-    );
+    this[toggleState]('selected', this.selected);
+    this[toggleState]('disabled', this.disabled);
   }
 }
