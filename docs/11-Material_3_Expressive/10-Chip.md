@@ -92,11 +92,12 @@ Input chips are not implemented yet.
 
 ### Properties
 
-| name         | description                                                                |
-| ---          | ---                                                                        |
-| `scrollable` | Reflected boolean; make the container scrollable instead of wrapping chips |
-| `multiple`   | Boolean; allow multiple chips to be checked at the same time               |
-| `$chips`     | All slotted chip elements                                                  |
+| name               | description                                                                |
+| ---                | ---                                                                        |
+| `scrollable`       | Reflected boolean; make the container scrollable instead of wrapping chips |
+| `multiple`         | Boolean; allow multiple chips to be checked at the same time               |
+| `requireSelection` | Boolean; require at least one chip to remain checked                       |
+| `$chips`           | All slotted chip elements                                                  |
 
 [overview]: https://m3.material.io/components/chips/overview
 [expressive-update]: https://m3.material.io/components/chips/overview#ea3b54d1-ba28-41df-b322-0c1bc739113e

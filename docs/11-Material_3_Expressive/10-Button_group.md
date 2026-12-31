@@ -100,10 +100,11 @@ to the group element.
 
 ### Properties
 
-| name       | description                                                    |
-| ---        | ---                                                            |
-| `multiple` | Boolean; allow multiple buttons to be checked at the same time |
-| `$buttons` | All slotted toggle-button elements                             |
+| name               | description                                                    |
+| ---                | ---                                                            |
+| `multiple`         | Boolean; allow multiple buttons to be checked at the same time |
+| `requireSelection` | Boolean; require at least one button to remain checked         |
+| `$buttons`         | All slotted toggle-button elements                             |
 
 [overview]: https://m3.material.io/components/button-groups/overview
 [lit-ele]: https://lit.dev/docs/api/LitElement/
