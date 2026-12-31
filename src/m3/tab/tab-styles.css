@@ -61,3 +61,35 @@
   font-size: 24px;
   inline-size: 1em;
 }
+
+@media (forced-colors: active) {
+  :host {
+    background: ButtonFace;
+    color: ButtonText;
+    border: 1px solid ButtonBorder;
+    forced-color-adjust: none;
+  }
+
+  :host([selected]) {
+    background: Highlight;
+    color: HighlightText;
+  }
+
+  :host([disabled]) {
+    background: ButtonFace;
+    color: GrayText;
+    border-color: GrayText;
+  }
+
+  [part='indicator'] {
+    background-color: Highlight;
+  }
+
+  :host([selected]) [part='indicator'] {
+    background-color: HighlightText;
+  }
+
+  :host([disabled]) [part='indicator'] {
+    background-color: GrayText;
+  }
+}
