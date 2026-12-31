@@ -1,4 +1,4 @@
-@layer shared-toggle {
+@layer toggle {
   :host {
     transition:
       border-radius var(--md-sys-motion-spatial-fast-duration)
@@ -34,12 +34,5 @@
     background-color: var(--md-sys-color-inverse-surface);
     color: var(--md-sys-color-inverse-on-surface);
     border-width: 0;
-  }
-
-  @media (forced-colors: active) {
-    :host(:state(checked)) {
-      background: Highlight;
-      color: HighlightText;
-    }
   }
 }

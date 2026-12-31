@@ -1,13 +1,13 @@
-@layer main, shared, shared-toggle, override, active, disabled;
+@layer base, toggle, override, state, forced-colors;
 /* button or icon button; shared for all; shared for toggle button,
-   used in button or icon button files to override `shared` section,
+   used in button or icon button files to override `base` section,
    active state, disabled state */
 
 /* Generally speaking such division is a trade off - if many properties are in
    this file, then the SSR'd result will be giant; other way, the library file
    will be */
 
-@layer shared {
+@layer base {
   :host {
     --_on-color: var(--md-sys-color-on-primary);
     --_color: var(--md-sys-color-primary);
@@ -101,26 +101,15 @@
     --md-focus-ring-shape: var(--_rs);
     border-radius: var(--_rs);
   }
-
-  @media (forced-colors: active) {
-    :host {
-      forced-color-adjust: none;
-      background: ButtonFace;
-      color: ButtonText;
-      border: 1px solid ButtonBorder;
-    }
-  }
 }
 
-@layer active {
+@layer state {
   :host(:active),
   :host(:state(active)) {
     --md-focus-ring-shape: var(--_rp);
     border-radius: var(--_rp);
   }
-}
 
-@layer disabled {
   :host([variant='outlined']:disabled) {
     background-color: oklch(from var(--md-sys-color-outline) l c h / 10%);
   }
@@ -133,9 +122,25 @@
     box-shadow: none;
     pointer-events: none;
   }
+}
 
+@layer forced-colors {
   @media (forced-colors: active) {
+    :host {
+      forced-color-adjust: none;
+      background: ButtonFace;
+      color: ButtonText;
+      border: 1px solid ButtonBorder;
+      box-shadow: none;
+    }
+
+    :host(:state(checked)) {
+      background: Highlight;
+      color: HighlightText;
+    }
+
     :host(:disabled) {
+      background: ButtonFace;
       color: GrayText;
       border-color: GrayText;
     }

@@ -1,4 +1,4 @@
-@layer main {
+@layer base {
   :host {
     /* [size=s] */
     --_wn: 32px; /* width for icon button with [width=narrow] */

@@ -1,4 +1,4 @@
-@layer main {
+@layer base {
   :host {
     --_padding: 16px;
     --md-focus-ring-shape: calc(var(--_h) / 2);
