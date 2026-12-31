@@ -69,17 +69,21 @@
   z-index: 2;
 }
 
-.label-inside {
+.label-inside,
+.label-outside {
   display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow-wrap: anywhere;
+}
+
+.label-inside {
   flex-shrink: 0;
   font: var(--md-sys-typography-label-large);
   /* 104px = 20px outer + 16px start + 24px icon + 8px gap + 16px end + 20px outer */
   max-width: calc(var(--md-nav-rail-expanded-width) - 104px);
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
   width: max-content;
-  overflow-wrap: anywhere;
 }
 
 .label-outside-wrapper {
@@ -96,13 +100,8 @@
 }
 
 .label-outside {
-  display: -webkit-box;
   font: var(--md-sys-typography-label-medium);
   min-height: 0;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  overflow-wrap: anywhere;
 }
 
 :host([active]) {
@@ -147,28 +146,24 @@
 
 @media (prefers-reduced-motion: no-preference) {
   :host {
-    transition: grid-template-rows var(--_morph-duration)
-      var(--_morph-easing) 0s;
+    transition: grid-template-rows var(--_morph-duration) var(--_morph-easing);
   }
 
   .pill-root {
     transition:
-      grid-template-columns var(--_morph-duration)
-        var(--_morph-easing) 0s,
-      grid-template-rows var(--_morph-duration)
-        var(--_morph-easing) 0s;
+      grid-template-columns var(--_morph-duration) var(--_morph-easing),
+      grid-template-rows var(--_morph-duration) var(--_morph-easing);
   }
 
   .label-wrapper {
     transition:
-      opacity 95ms ease-in-out 0s,
+      opacity 95ms ease-in-out,
       visibility 0s linear 95ms;
   }
 
   .label-outside-wrapper {
     transition:
-      grid-template-rows var(--_morph-duration)
-        var(--_morph-easing) 0s,
+      grid-template-rows var(--_morph-duration) var(--_morph-easing),
       opacity 70ms ease-out 100ms;
   }
 
@@ -181,9 +176,8 @@
 
     .label-outside-wrapper {
       transition:
-        grid-template-rows var(--_morph-duration)
-          var(--_morph-easing) 0s,
-        opacity 95ms ease-in-out 0s,
+        grid-template-rows var(--_morph-duration) var(--_morph-easing),
+        opacity 95ms ease-in-out,
         visibility 0s linear 95ms;
     }
   }

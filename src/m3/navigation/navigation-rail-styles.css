@@ -6,7 +6,7 @@
   --_morph-duration: var(--md-sys-motion-spatial-default-duration);
   --_morph-easing: var(--md-sys-motion-spatial-default);
 
-  background-color: var(--md-sys-color-surface-container);
+  background-color: var(--md-sys-color-surface);
   box-sizing: border-box;
   height: 100%;
   width: var(--md-nav-rail-collapsed-width);
@@ -18,7 +18,6 @@
   justify-content: space-between;
   overflow-y: auto;
   overflow-x: clip;
-  /* padding-top: 44px; */
   /* Documented as 44 but that includes the top app bar or system top bar */
   padding-block: 20px;
   -webkit-user-select: none;
@@ -38,17 +37,10 @@
   box-shadow: none;
 }
 
-.items {
-  display: grid;
-  grid-template-areas: 'stack';
-}
 slot:not([name]) {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  grid-area: stack;
-  list-style: none;
-  padding-block: 0;
   padding-inline: var(--_inline-padding);
   position: relative;
 }
@@ -63,11 +55,8 @@ slot:not([name]) {
   z-index: 1;
 }
 
-:host([centered]) .items {
-  grid-area: rail;
-}
-
 :host([centered]) slot:not([name]) {
+  grid-area: rail;
   justify-content: center;
 }
 
@@ -92,12 +81,10 @@ slot:not([name]) {
 
 @media (prefers-reduced-motion: no-preference) {
   :host {
-    transition: width var(--_morph-duration)
-      var(--_morph-easing) 0s;
+    transition: width var(--_morph-duration) var(--_morph-easing);
   }
 
   slot:not([name]) {
-    transition: gap var(--_morph-duration)
-      var(--_morph-easing) 0s;
+    transition: gap var(--_morph-duration) var(--_morph-easing);
   }
 }

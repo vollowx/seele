@@ -22,6 +22,8 @@ import './m3/loading/loading.js';
 import './m3/menu/menu.js';
 import './m3/menu/menu-list.js';
 import './m3/menu/menu-item.js';
+import './m3/navigation/navigation-bar.js';
+import './m3/navigation/navigation-bar-item.js';
 import './m3/navigation/navigation-rail.js';
 import './m3/navigation/navigation-rail-item.js';
 import './m3/popup/popup.js';

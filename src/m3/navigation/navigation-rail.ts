@@ -31,9 +31,7 @@ export class M3NavigationRail extends LitElement {
         <slot name="menu"></slot>
         <slot name="fab"></slot>
       </div>
-      <div class="items">
-        <slot></slot>
-      </div>
+      <slot></slot>
     `;
   }
 
@@ -47,14 +45,6 @@ export class M3NavigationRail extends LitElement {
     this.#updateItemsExpanded();
   }
 
-  expand() {
-    this.expanded = true;
-  }
-
-  collapse() {
-    this.expanded = false;
-  }
-
   protected override updated(changed: PropertyValues<this>) {
     if (changed.has('expanded')) {
       this.#updateItemsExpanded();
@@ -62,9 +52,7 @@ export class M3NavigationRail extends LitElement {
   }
 
   #updateItemsExpanded() {
-    this.$items.forEach((item) =>
-      item.toggleAttribute('expanded', this.expanded)
-    );
+    this.$items.forEach((item) => (item.expanded = this.expanded));
   }
 
   #handleSlotchange = () => {

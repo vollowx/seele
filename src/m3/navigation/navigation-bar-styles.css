@@ -1,0 +1,35 @@
+:host {
+  background-color: var(--md-sys-color-surface-container);
+  box-sizing: border-box;
+  display: block;
+  height: 64px;
+  inline-size: 100%;
+}
+
+slot {
+  block-size: 100%;
+  display: flex;
+  min-inline-size: 0;
+}
+
+::slotted(md-nav-bar-item) {
+  flex: 1 1 0;
+}
+
+:host([layout='horizontal']) {
+  slot {
+    justify-content: center;
+  }
+
+  ::slotted(md-nav-bar-item) {
+    flex: 0 0 auto;
+    padding-inline: 16px;
+  }
+}
+
+@media (forced-colors: active) {
+  :host {
+    border-block-start: 1px solid CanvasText;
+    box-shadow: none;
+  }
+}

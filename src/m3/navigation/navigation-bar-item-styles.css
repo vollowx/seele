@@ -1,0 +1,152 @@
+:host {
+  --_icon-color: var(--md-sys-color-on-surface-variant);
+  --_label-color: var(--md-sys-color-on-surface-variant);
+
+  align-items: center;
+  box-sizing: border-box;
+  color: var(--_icon-color);
+  cursor: pointer;
+  display: flex;
+  justify-content: center;
+  min-inline-size: 48px;
+  outline: 0;
+  position: relative;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.pill-root {
+  align-content: center;
+  block-size: 100%;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-areas:
+    'pill'
+    'label';
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 32px auto;
+  inline-size: 100%;
+  justify-items: center;
+  padding-block: 6px;
+  row-gap: 4px;
+}
+
+.pill,
+.icon {
+  grid-area: pill;
+}
+
+.pill {
+  --md-ripple-color: var(--md-sys-color-on-secondary-container);
+  block-size: 32px;
+  border-radius: 9999px;
+  inline-size: 56px;
+  position: relative;
+}
+
+.icon {
+  block-size: 24px;
+  display: grid;
+  inline-size: 24px;
+  place-items: center;
+  place-self: center;
+  pointer-events: none;
+  position: relative;
+  z-index: 1;
+}
+
+slot {
+  display: contents;
+}
+
+::slotted(*) {
+  block-size: 1em;
+  fill: currentcolor;
+  font-size: 24px;
+  grid-area: 1 / 1;
+  inline-size: 1em;
+}
+
+::slotted([slot='active']) {
+  opacity: 0;
+}
+
+.label {
+  color: var(--_label-color);
+  font: var(--md-sys-typography-label-medium);
+  grid-area: label;
+  max-inline-size: 100%;
+  overflow: hidden;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  z-index: 1;
+}
+
+:host([active]) {
+  --_icon-color: var(--md-sys-color-on-secondary-container);
+  --_label-color: var(--md-sys-color-secondary);
+
+  md-ripple {
+    background-color: var(--md-sys-color-secondary-container);
+  }
+
+  ::slotted([slot='active']) {
+    opacity: 1;
+  }
+  ::slotted(:not([slot='active'])) {
+    opacity: 0;
+  }
+}
+
+:host([layout='horizontal']) {
+  .pill-root {
+    align-items: center;
+    block-size: 40px;
+    column-gap: 4px;
+    grid-template-areas: 'icon label';
+    grid-template-columns: auto auto;
+    grid-template-rows: auto;
+    inline-size: auto;
+    padding-block: 0;
+    padding-inline: 16px;
+    position: relative;
+    row-gap: 0;
+  }
+
+  .pill {
+    block-size: auto;
+    grid-area: auto;
+    inline-size: auto;
+    inset: 0;
+    position: absolute;
+  }
+
+  .icon {
+    grid-area: icon;
+  }
+
+  .label {
+    grid-area: label;
+  }
+}
+
+:host(:disabled) {
+  --_icon-color: oklch(from var(--md-sys-color-on-surface) l c h / 38%);
+  --_label-color: oklch(from var(--md-sys-color-on-surface) l c h / 38%);
+
+  cursor: default;
+  pointer-events: none;
+}
+
+@media (forced-colors: active) {
+  :host([active]) {
+    --_icon-color: HighlightText;
+    --_label-color: HighlightText;
+
+    md-ripple {
+      background-color: Highlight;
+    }
+  }
+}
