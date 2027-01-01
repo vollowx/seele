@@ -88,3 +88,9 @@ slot:not([name]) {
     transition: gap var(--_morph-duration) var(--_morph-easing);
   }
 }
+
+@media (forced-colors: active) {
+  :host {
+    border-inline-end: 1px solid CanvasText;
+  }
+}

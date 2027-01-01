@@ -31,6 +31,7 @@ const distance = (
  * @tag md-ripple
  *
  * @cssprop --md-ripple-color
+ * @cssprop --md-ripple-forced-color
  */
 @customElement('md-ripple', false)
 export class M3Ripple extends Attachable(InternalsAttached(LitElement)) {

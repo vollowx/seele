@@ -51,6 +51,8 @@ import '@vollowx/seele/m3/navigation/navigation-rail.js';
 
 Modal nav rail has not yet been implemented.
 
+There is no disabled styles for the items since it's not documented.
+
 Note that if you do not render this component server-side, \[expanded\] needs to
 be set only on the md-nav-rail; otherwise to prevent layout-shift during
 hydration, it needs to be set on items as well.

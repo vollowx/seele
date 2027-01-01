@@ -132,21 +132,23 @@ slot {
   }
 }
 
-:host(:disabled) {
-  --_icon-color: oklch(from var(--md-sys-color-on-surface) l c h / 38%);
-  --_label-color: oklch(from var(--md-sys-color-on-surface) l c h / 38%);
-
-  cursor: default;
-  pointer-events: none;
-}
-
 @media (forced-colors: active) {
+  :host {
+    forced-color-adjust: none;
+    --_icon-color: ButtonText;
+    --_label-color: ButtonText;
+  }
+
   :host([active]) {
     --_icon-color: HighlightText;
-    --_label-color: HighlightText;
+    --_label-color: Highlight;
 
     md-ripple {
       background-color: Highlight;
     }
+  }
+
+  :host([active][layout='horizontal']) {
+    --_label-color: HighlightText;
   }
 }

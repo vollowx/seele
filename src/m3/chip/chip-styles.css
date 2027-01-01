@@ -142,6 +142,7 @@
     background-color: ButtonFace;
     color: ButtonText;
     border: 1px solid ButtonBorder;
+    box-shadow: none;
   }
 
   :host(:state(checked)) {

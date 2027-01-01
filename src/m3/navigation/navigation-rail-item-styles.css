@@ -182,3 +182,26 @@
     }
   }
 }
+
+@media (forced-colors: active) {
+  :host {
+    forced-color-adjust: none;
+    color: ButtonText;
+  }
+
+  :host([active]) {
+    color: Highlight;
+
+    .pill-root {
+      color: HighlightText;
+    }
+
+    .label-outside {
+      color: Highlight;
+    }
+
+    md-ripple {
+      background-color: Highlight;
+    }
+  }
+}

@@ -11,6 +11,7 @@ import '@vollowx/seele/m3/ripple/ripple.js';
 ```
 
 <!-- @show -->
+
 ```html
 <style>
   .row {
@@ -121,15 +122,22 @@ Or manually:
 ### Properties
 
 | name       | description                                           |
-| ---        | ---                                                   |
+| ---------- | ----------------------------------------------------- |
 | `$ripples` | Dynamic array of `HTMLSpanElement`, all ripples shown |
 
 ### Methods
 
 | signature                                       | description                                                  |
-| ---                                             | ---                                                          |
+| ----------------------------------------------- | ------------------------------------------------------------ |
 | `addRipple(e: MouseEvent?) -> null`             | If e is not provided, the ripple will spread from the center |
 | `removeRipple(ripple: HTMLSpanElement) -> null` |                                                              |
 | `keepLastRipple() -> null`                      |                                                              |
+
+### CSS Custom Properties
+
+| name                       | description                                              |
+| -------------------------- | -------------------------------------------------------- |
+| `--md-ripple-color`        | Ripple and hover layer color; defaults to `currentColor` |
+| `--md-ripple-forced-color` | Color in forced colors mode; defaults to `Highlight`     |
 
 [lit-ele]: https://lit.dev/docs/api/LitElement/

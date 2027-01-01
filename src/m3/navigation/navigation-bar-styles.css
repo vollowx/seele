@@ -30,6 +30,5 @@ slot {
 @media (forced-colors: active) {
   :host {
     border-block-start: 1px solid CanvasText;
-    box-shadow: none;
   }
 }

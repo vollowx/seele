@@ -57,6 +57,8 @@ Note that if you do not render this component server-side, \[layout\] needs to
 be set only on the md-nav-bar; otherwise to prevent layout-shift during
 hydration, it needs to be set on items as well.
 
+There is no disabled styles for the items since it's not documented.
+
 ## `M3NavigationBar`
 
 - Inherits [`LitElement`](lit-ele)

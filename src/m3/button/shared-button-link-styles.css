@@ -11,3 +11,12 @@
     display: contents;
   }
 }
+
+@layer forced-colors {
+  @media (forced-colors: active) {
+    :host {
+      color: LinkText;
+      border: 1px solid currentColor;
+    }
+  }
+}

@@ -169,7 +169,6 @@ md-ripple {
 @media (forced-colors: active) {
   :host {
     --_outline-color: CanvasText;
-    --_ripple-color: CanvasText;
   }
   :host(:is(:state(checked), :state(indeterminate))) {
     --md-sys-color-primary: SelectedItem;
