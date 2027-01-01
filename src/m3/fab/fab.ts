@@ -29,6 +29,8 @@ export class M3Fab extends Button {
     | 'primary'
     | 'secondary'
     | 'tertiary' = 'primary';
+  @property({ type: Boolean, reflect: true, attribute: 'hide-label' })
+  hideLabel = false;
 
   static override styles = [...super.styles, targetStyles, fabStyles];
   override render() {
@@ -37,8 +39,24 @@ export class M3Fab extends Button {
       <md-ripple></md-ripple>
       <span part="target"></span>
       <slot part="icon" aria-hidden="true"></slot>
-      <slot part="label" name="label"></slot>
+      <span part="label">
+        <slot name="label" @slotchange=${this.#handleSlotchange}></slot>
+      </span>
     `;
+  }
+
+  override async firstUpdated() {
+    await this.updateComplete;
+    if (this.isConnected) this.#handleSlotchange();
+  }
+
+  #handleSlotchange() {
+    const slot =
+      this.renderRoot.querySelector<HTMLSlotElement>('slot[name=label]');
+    this.toggleAttribute(
+      'has-label',
+      slot!.assignedElements({ flatten: true }).length > 0
+    );
   }
 }
 

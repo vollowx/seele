@@ -11,18 +11,14 @@
     box-sizing: border-box;
     color: var(--md-sys-color-on-primary);
     cursor: pointer;
-    display: inline-flex;
-    font: var(--md-sys-typography-label-large);
-    gap: 8px; /* 12px (origin) - 4px (label) */
+    display: inline-grid;
+    grid-template-columns: auto 1fr;
     height: var(--_size);
-    justify-content: center;
     min-width: var(--_size);
     outline: 0;
     padding-inline: calc((var(--_size) - var(--_icon-size)) / 2);
     position: relative;
     -webkit-tap-highlight-color: transparent;
-    transition: box-shadow var(--md-sys-motion-effects-default-duration)
-      var(--md-sys-motion-effects-default);
     -webkit-user-select: none;
     user-select: none;
     vertical-align: middle;
@@ -31,8 +27,7 @@
   md-ripple,
   md-focus-ring {
     position: absolute;
-  } /* Since they're not SSR'd and buttons use `gap`, it's necessary to write
-     this to maintain the layout during SSR'd loading. */
+  } /* Prevent layout shift during SSR'd loading. */
 
   :host([size='m']) {
     --_size: 80px;
@@ -43,6 +38,10 @@
     --_size: 96px;
     --_border-radius: 28px;
     --_icon-size: 36px;
+  }
+
+  :host([has-label]:not([hide-label])[size='l']) {
+    padding-inline: 28px;
   }
 
   :host([color='primary-container']) {
@@ -71,10 +70,10 @@
   }
 
   /*
- * > Don't disable the FAB.
- * https://m3.material.io/components/floating-action-button/accessibility#bb9f2370-4020-4c9b-9d71-64ca5150ff10
- * But anyway, they follow the disabled button styles here.
- */
+   * > Don't disable the FAB.
+   * https://m3.material.io/components/floating-action-button/accessibility#bb9f2370-4020-4c9b-9d71-64ca5150ff10
+   * But anyway, they follow the disabled button styles here.
+   */
   :host(:disabled) {
     background-color: oklch(from var(--md-sys-color-on-surface) l c h / 10%);
     color: oklch(from var(--md-sys-color-on-surface) l c h / 38%);
@@ -93,8 +92,55 @@
     font-size: var(--_icon-size);
     inline-size: 1em;
   }
+  [part~='label'] {
+    display: flex;
+    justify-content: end;
+    justify-self: start;
+    max-inline-size: 100%;
+    min-inline-size: 0;
+    overflow: hidden;
+  }
   ::slotted([slot='label']) {
-    margin-inline: 4px;
+    flex-shrink: 0;
+    font: var(--md-sys-typography-title-medium);
+    inline-size: max-content;
+    margin-inline-start: 8px;
+    white-space: nowrap;
+  }
+  :host([size='m']) ::slotted([slot='label']) {
+    font: var(--md-sys-typography-title-large);
+    margin-inline-start: 12px;
+  }
+  :host([size='l']) ::slotted([slot='label']) {
+    font: var(--md-sys-typography-headline-small);
+    margin-inline-start: 16px;
+  }
+
+  :host([hide-label]) {
+    grid-template-columns: auto 0fr;
+  }
+  :host([hide-label]) [part~='label'] {
+    opacity: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :host {
+      transition:
+        box-shadow var(--md-sys-motion-effects-default-duration)
+          var(--md-sys-motion-effects-default),
+        grid-template-columns var(--md-sys-motion-spatial-default-duration)
+          var(--md-sys-motion-spatial-default);
+    }
+
+    [part~='label'] {
+      transition: opacity var(--md-sys-motion-effects-fast-duration)
+        var(--md-sys-motion-effects-fast);
+    }
+  }
+
+  :host([notransition]),
+  :host([notransition]) [part~='label'] {
+    transition: none;
   }
 }
 

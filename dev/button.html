@@ -30,41 +30,6 @@
       <button id="uncheckAllBtn">Uncheck All Toggles</button>
     </dev-configurator>
 
-    <script>
-      disableAllBtn.addEventListener('click', () => {
-        document
-          .querySelectorAll(
-            'md-button, md-icon-button, md-button-toggle, md-icon-button-toggle'
-          )
-          .forEach((btn) => {
-            btn.disabled = true;
-          });
-      });
-      enableAllBtn.addEventListener('click', () => {
-        document
-          .querySelectorAll(
-            'md-button, md-icon-button, md-button-toggle, md-icon-button-toggle'
-          )
-          .forEach((btn) => {
-            btn.disabled = false;
-          });
-      });
-      checkAllBtn.addEventListener('click', () => {
-        document
-          .querySelectorAll('md-button-toggle, md-icon-button-toggle')
-          .forEach((btn) => {
-            btn.checked = true;
-          });
-      });
-      uncheckAllBtn.addEventListener('click', () => {
-        document
-          .querySelectorAll('md-button-toggle, md-icon-button-toggle')
-          .forEach((btn) => {
-            btn.checked = false;
-          });
-      });
-    </script>
-
     <h1>buttons</h1>
 
     <p>not in spec: elevated icon button, text toggle button</p>
@@ -428,6 +393,8 @@
       </a>
     </p>
 
+    <button id="toggleFabLabelsBtn">Toggle FAB Labels</button>
+
     <md-fab color="primary" aria-label="Accessibility">
       <md-icon>accessible_forward</md-icon>
     </md-fab>
@@ -469,5 +436,49 @@
     <md-fab size="l" color="tertiary-container" aria-label="Edit">
       <md-icon>edit</md-icon>
     </md-fab>
+
+    <script>
+      disableAllBtn.addEventListener('click', () => {
+        document
+          .querySelectorAll(
+            'md-button, md-icon-button, md-button-toggle, md-icon-button-toggle'
+          )
+          .forEach((btn) => {
+            btn.disabled = true;
+          });
+      });
+      enableAllBtn.addEventListener('click', () => {
+        document
+          .querySelectorAll(
+            'md-button, md-icon-button, md-button-toggle, md-icon-button-toggle'
+          )
+          .forEach((btn) => {
+            btn.disabled = false;
+          });
+      });
+      checkAllBtn.addEventListener('click', () => {
+        document
+          .querySelectorAll('md-button-toggle, md-icon-button-toggle')
+          .forEach((btn) => {
+            btn.checked = true;
+          });
+      });
+      uncheckAllBtn.addEventListener('click', () => {
+        document
+          .querySelectorAll('md-button-toggle, md-icon-button-toggle')
+          .forEach((btn) => {
+            btn.checked = false;
+          });
+      });
+      let fabLabelsHidden = false;
+      toggleFabLabelsBtn.addEventListener('click', () => {
+        fabLabelsHidden = !fabLabelsHidden;
+        document.querySelectorAll('md-fab').forEach((fab) => {
+          if (fab.querySelector(':scope > :not([slot])')) {
+            fab.hideLabel = fabLabelsHidden;
+          }
+        });
+      });
+    </script>
   </body>
 </html>

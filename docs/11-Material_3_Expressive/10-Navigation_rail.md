@@ -66,11 +66,11 @@ hydration, it needs to be set on items as well.
 
 ### Slots
 
-| name   | description                                     |
-| ------ | ----------------------------------------------- |
-|        | `md-nav-rail-item` elements                     |
-| `menu` | Optional icon button for expanding the nav rail |
-| `fab`  | Optional FAB                                    |
+| name   | description                                               |
+| ------ | --------------------------------------------------------- |
+|        | `md-nav-rail-item` elements                               |
+| `menu` | Optional icon button for expanding the nav rail           |
+| `fab`  | Optional FAB; its `hideLabel` is controlled by `expanded` |
 
 ### CSS custom properties
 

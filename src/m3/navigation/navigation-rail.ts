@@ -4,6 +4,7 @@ import { customElement, property } from 'lit/decorators.js';
 import { RovingListController } from '../../base/controllers/roving-list-controller.js';
 import { getAllFocusables } from '../../core/focus.js';
 
+import type { M3Fab } from '../fab/fab.js';
 import type { M3NavigationRailItem } from './navigation-rail-item.js';
 import { navigationRailStyles } from './navigation-rail-styles.css.js';
 
@@ -42,22 +43,24 @@ export class M3NavigationRail extends LitElement {
 
   protected override firstUpdated() {
     this.renderRoot.addEventListener('slotchange', this.#handleSlotchange);
-    this.#updateItemsExpanded();
+    this.#updateExpanded();
   }
 
   protected override updated(changed: PropertyValues<this>) {
     if (changed.has('expanded')) {
-      this.#updateItemsExpanded();
+      this.#updateExpanded();
     }
   }
 
-  #updateItemsExpanded() {
+  #updateExpanded() {
     this.$items.forEach((item) => (item.expanded = this.expanded));
+    const fab = this.querySelector<M3Fab>('md-fab[slot=fab]');
+    if (fab) fab.hideLabel = !this.expanded;
   }
 
   #handleSlotchange = () => {
     this.listController.handleSlotchange();
-    this.#updateItemsExpanded();
+    this.#updateExpanded();
   };
 
   #handleKeydown(event: KeyboardEvent) {

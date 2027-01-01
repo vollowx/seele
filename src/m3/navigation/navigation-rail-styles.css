@@ -26,10 +26,12 @@
 }
 
 .actions {
+  box-sizing: border-box;
   display: grid;
-  justify-items: center;
+  justify-items: start;
   justify-self: start;
   min-width: var(--md-nav-rail-collapsed-width);
+  padding-inline: var(--_inline-padding);
   position: sticky;
   top: 0;
 }
