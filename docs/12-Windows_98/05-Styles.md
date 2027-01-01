@@ -18,4 +18,4 @@ If your CSS bundler does not resolve Node packages, import it by path:
 ```
 
 The stylesheet defines the Windows 98 colors, spacing and border variables on
-`:root`.
+`:root`, following [98.css](https://jdan.github.io/98.css/).
