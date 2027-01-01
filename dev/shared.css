@@ -1,6 +1,7 @@
 @import '../src/m3/styles/base.css';
 @import '../src/m3/styles/motion-expressive.css';
 @import '../src/m3/styles/defaults.css';
+@import '../src/win98/styles/base.css';
 
 :root[data-md-theme='light'] {
   --md-sys-color-background: #f8faf0;

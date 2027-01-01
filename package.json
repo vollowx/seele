@@ -16,12 +16,14 @@
       "types": "./src/*.d.ts",
       "default": "./src/*.js"
     },
-    "./m3/styles/*.css": "./src/m3/styles/*.css"
+    "./m3/styles/*.css": "./src/m3/styles/*.css",
+    "./win98/styles/*.css": "./src/win98/styles/*.css"
   },
   "files": [
     "src/**/*.js",
     "src/**/*.d.ts",
     "src/m3/styles/*.css",
+    "src/win98/styles/*.css",
     "custom-elements.json",
     "LICENSE",
     "README.md"

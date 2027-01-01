@@ -47,3 +47,4 @@ import './m3/toolbar/toolbar.js';
 import './m3/tooltip/tooltip.js';
 
 import './win98/button/button.js';
+import './win98/progress/progress.js';

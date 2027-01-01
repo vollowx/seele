@@ -39,6 +39,16 @@ side-effects of importing a component file; starting from 0.16 of seele, some of
 the component files will be split into `ElementName.ts` and `element-name.ts`,
 the former exports the class only, while the latter one registers the element._
 
+## Styles
+
+`base` components are unstyled. Material 3 and Windows 98 components depend on
+the shared CSS variables in their stylesheets. See
+[Material 3 Styles](./11-Material_3_Expressive/05-Styles.md) and
+[Windows 98 Styles](./12-Windows_98/05-Styles.md) for the stylesheets to import
+and how to theme them. Some of the CSS variables can be scoped to a wrapper
+element instead of only defining them on `:root`, so themes can be applied to
+part of a page.
+
 ## Use components in HTML
 
 Once registered, components are used like any other HTML element:
@@ -114,7 +124,7 @@ on the controls and their form.
 Form controls need accessible names. Use `label` on text fields and selects, and
 `aria-label` on controls such as checkboxes and switches.
 
-## Styling
+## Customizing styles
 
 Because components use Shadow DOM, their internals are isolated from the root
 document. To style them, you may use (as documented per component):
@@ -123,11 +133,6 @@ document. To style them, you may use (as documented per component):
   example `--md-circular-progress-thickness`.
 - `::part()` - directly style exposed internal elements, for example
   `md-select::part(menu)`.
-
-Material 3 components need the global stylesheets described in
-[Styles](./11-Material_3_Expressive/05-Styles.md). CSS variables can be scoped
-to a wrapper element instead of only defining them on `:root`, so themes can be
-applied to part of a page.
 
 ## Writing your own element
 

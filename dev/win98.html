@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>win98</title>
+    <link rel="stylesheet" href="./shared.css" />
+    <script type="module" src="./shared.ts"></script>
+    <style>
+      body {
+        background: var(--surface);
+        color: var(--text-color);
+        font-family: Arial, sans-serif;
+        font-size: 11px;
+      }
+
+      .column {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        width: 300px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Windows 98</h1>
+
+    <p>Button</p>
+    <win98-button>Connect</win98-button>
+    <win98-button disabled>Do I look that old?</win98-button>
+
+    <p>Progress</p>
+    <div class="column">
+      <win98-progress aria-label="Progress" value="0"></win98-progress>
+      <win98-progress aria-label="Progress" value="35"></win98-progress>
+      <win98-progress aria-label="Progress" value="100"></win98-progress>
+      <win98-progress
+        aria-label="Segmented progress"
+        value="65"
+        segmented
+      ></win98-progress>
+      <win98-progress
+        aria-label="Segmented progress"
+        value="100"
+        segmented
+      ></win98-progress>
+      <win98-progress
+        aria-label="Indeterminate progress"
+        indeterminate
+      ></win98-progress>
+    </div>
+  </body>
+</html>

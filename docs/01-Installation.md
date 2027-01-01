@@ -27,14 +27,6 @@ Type declarations are included in the package. Importing a component module also
 augments `HTMLElementTagNameMap`, which allows APIs like `querySelector()` to
 return correctly typed elements in TypeScript.
 
-### Styles
-
-`base` components are unstyled, and Windows 98 components bring their own
-component styles. Material 3 components depend on the shared design tokens and
-motion variables in the `m3` stylesheets. See
-[Styles](./11-Material_3_Expressive/05-Styles.md) for the stylesheets to import
-and how to theme them.
-
 ## Next steps
 
 - [Usage](./02-Usage.md) - Import components and use them in HTML and JavaScript.
