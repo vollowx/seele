@@ -4,53 +4,31 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>button</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Google+Sans:ital,opsz,wght@0,17..18,400;0,17..18,700;1,17..18,400;1,17..18,700&display=swap"
-      rel="stylesheet"
-    />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined"
-      rel="stylesheet"
-    />
     <link rel="stylesheet" href="./shared.css" />
     <script type="module" src="./shared.ts"></script>
+
     <style>
-      .box {
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        gap: 8px;
-        height: 200px;
-        width: 400px;
-        background-color: var(--md-sys-color-surface-container-lowest);
-        border: 1px solid var(--md-sys-color-outline);
-        border-radius: 32px;
+      body
+        > :is(
+          md-button,
+          md-button-link,
+          md-button-toggle,
+          md-icon-button,
+          md-icon-button-link,
+          md-icon-button-toggle,
+          md-fab
+        ) {
+        margin: 8px 4px;
       }
     </style>
   </head>
   <body>
-    <dev-configurator></dev-configurator>
-
-    <button id="disableAllBtn">Disable All</button>
-    <button id="enableAllBtn">Enable All</button>
-    <button id="checkAllBtn">Check All Toggles</button>
-    <button id="uncheckAllBtn">Uncheck All Toggles</button>
-
-    <md-button-link
-      href="https://m3.material.io/"
-      target="_blank"
-      size="m"
-      square
-    >
-      <md-icon slot="icon">open_in_new</md-icon>
-      Material Design
-    </md-button-link>
-
-    <md-icon-button-link href="https://tideover.cc/" variant="outlined">
-      <md-icon aria-label="label added here">public</md-icon>
-    </md-icon-button-link>
+    <dev-configurator>
+      <button id="disableAllBtn">Disable All</button>
+      <button id="enableAllBtn">Enable All</button>
+      <button id="checkAllBtn">Check All Toggles</button>
+      <button id="uncheckAllBtn">Uncheck All Toggles</button>
+    </dev-configurator>
 
     <script>
       disableAllBtn.addEventListener('click', () => {
@@ -91,61 +69,42 @@
 
     <p>not in spec: elevated icon button, text toggle button</p>
 
-    <style>
-      body > md-button {
-        margin: 8px 4px;
-      }
-    </style>
+    <md-button-link
+      href="https://m3.material.io/"
+      target="_blank"
+      size="m"
+      square
+    >
+      <md-icon slot="icon">open_in_new</md-icon>
+      Material Design
+    </md-button-link>
 
-    <md-button
-      size="xs"
-      style="
-        --_on-color: var(--md-sys-color-on-error-container);
-        --_color: var(--md-sys-color-error-container);
-      "
-      ><md-icon slot="icon">edit</md-icon>le bouton</md-button
-    >
-    <md-button
-      size="s"
-      style="
-        --_on-color: var(--md-sys-color-on-tertiary);
-        --_color: var(--md-sys-color-tertiary);
-      "
-      disabled
-      ><md-icon slot="icon">edit</md-icon>le bouton</md-button
-    >
-    <md-button size="m"><md-icon slot="icon">edit</md-icon>le bouton</md-button>
-    <md-button size="l" variant="tonal" square
-      ><md-icon slot="icon">edit</md-icon>Button</md-button
-    >
-    <md-button size="xl" variant="outlined"
-      ><md-icon slot="icon">edit</md-icon>Button</md-button
-    >
+    <md-icon-button-link href="https://tideover.cc/" variant="outlined">
+      <md-icon aria-label="label added here">public</md-icon>
+    </md-icon-button-link>
 
     <br />
 
     <md-icon-button><md-icon>edit</md-icon></md-icon-button>
+    <md-icon-button-toggle width="standard" variant="tonal">
+      <md-icon>format_italic</md-icon>
+      <md-icon slot="checked">format_italic</md-icon>
+    </md-icon-button-toggle>
+
+    <br />
+
     <md-button>Filled</md-button>
     <md-button color="secondary">Filled</md-button>
     <md-button color="tertiary">Filled</md-button>
     <md-button>Filled</md-button>
     <md-button>Filled</md-button>
-    <md-icon-button-toggle width="standard" variant="tonal">
-      <md-icon>format_italic</md-icon>
-      <md-icon slot="checked">format_italic</md-icon>
-    </md-icon-button-toggle>
+
+    <br />
+
     <md-button variant="tonal">Tonal</md-button>
     <md-button variant="elevated">Elevated</md-button>
     <md-button variant="outlined">Outlined</md-button>
     <md-button variant="text">Text</md-button>
-
-    <br />
-
-    <md-button disabled>Filled</md-button>
-    <md-button disabled variant="tonal">Tonal</md-button>
-    <md-button disabled variant="elevated">Elevated</md-button>
-    <md-button disabled variant="outlined">Outlined</md-button>
-    <md-button disabled variant="text">Text</md-button>
 
     <br />
 
@@ -191,6 +150,33 @@
     >
     <md-button variant="text" trailingicon
       ><md-icon slot="icon">add</md-icon>Text</md-button
+    >
+
+    <br />
+
+    <md-button
+      size="xs"
+      style="
+        --_on-color: var(--md-sys-color-on-error-container);
+        --_color: var(--md-sys-color-error-container);
+      "
+      ><md-icon slot="icon">edit</md-icon>le bouton</md-button
+    >
+    <md-button
+      size="s"
+      style="
+        --_on-color: var(--md-sys-color-on-tertiary);
+        --_color: var(--md-sys-color-tertiary);
+      "
+      disabled
+      ><md-icon slot="icon">edit</md-icon>le bouton</md-button
+    >
+    <md-button size="m"><md-icon slot="icon">edit</md-icon>le bouton</md-button>
+    <md-button size="l" variant="tonal" square
+      ><md-icon slot="icon">edit</md-icon>Button</md-button
+    >
+    <md-button size="xl" variant="outlined"
+      ><md-icon slot="icon">edit</md-icon>Button</md-button
     >
 
     <br />
@@ -373,7 +359,9 @@
       </md-icon-button-toggle>
     </md-button-group>
 
-    <div class="box">
+    <p>controls design</p>
+
+    <div class="controls">
       <md-button-group>
         <md-icon-button-toggle width="wide" size="m" variant="filled">
           <md-icon>wifi_off</md-icon>
@@ -386,7 +374,7 @@
       </md-button-group>
     </div>
 
-    <div class="box">
+    <div class="controls">
       <md-icon-button
         width="narrow"
         size="s"
@@ -409,7 +397,7 @@
       </md-icon-button>
     </div>
 
-    <div class="box">
+    <div class="controls">
       <md-icon-button
         width="narrow"
         size="s"

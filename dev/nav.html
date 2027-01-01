@@ -4,25 +4,48 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>navigation*</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Google+Sans:ital,opsz,wght@0,17..18,400;0,17..18,700;1,17..18,400;1,17..18,700&display=swap"
-      rel="stylesheet"
-    />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined"
-      rel="stylesheet"
-    />
     <link rel="stylesheet" href="./shared.css" />
     <script type="module" src="./shared.ts"></script>
-  </head>
-  <body style="margin: 0">
-    <dev-configurator></dev-configurator>
+    <style>
+      body {
+        display: flex;
+        margin: 0;
+      }
 
-    <md-nav-rail style="position: fixed; top: 0">
-      <!-- <md-icon-button slot="menu" size="m"><md-icon>menu</md-icon></md-icon-button> -->
-      <md-fab slot="fab" color="primary-container"><md-icon>hub</md-icon></md-fab>
+      md-nav-rail {
+        height: 100dvh;
+        position: sticky;
+        top: 0;
+      }
+
+      md-nav-rail-item md-icon:not([slot='active']),
+      md-nav-bar-item md-icon:not([slot='active']) {
+        --_icon-font-config: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      }
+
+      main {
+        align-items: flex-start;
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        gap: 8px;
+        min-width: 0;
+        padding: 16px;
+      }
+    </style>
+  </head>
+  <body>
+    <md-nav-rail expanded id="nav">
+      <md-icon-button
+        slot="menu"
+        size="m"
+        id="navToggle"
+        aria-label="Toggle navigation rail"
+        ><md-icon>menu</md-icon></md-icon-button
+      >
+      <md-fab slot="fab" color="primary-container" aria-label="Edit"
+        ><md-icon>edit</md-icon></md-fab
+      >
       <md-nav-rail-item label="All" active>
         <md-icon>edit</md-icon>
         <md-icon slot="active">edit</md-icon>
@@ -40,5 +63,69 @@
         <md-icon slot="active">edit</md-icon>
       </md-nav-rail-item>
     </md-nav-rail>
+
+    <main>
+      <dev-configurator></dev-configurator>
+
+      <md-button id="centeredToggle">Toggle centered</md-button>
+
+      <md-button id="wideIndicatorToggle">Toggle wide indicator</md-button>
+
+      <md-nav-bar id="navBar" style="width: min(100%, 640px)">
+        <md-nav-bar-item label="Home" active>
+          <md-icon>home</md-icon>
+          <md-icon slot="active">home</md-icon>
+        </md-nav-bar-item>
+        <md-nav-bar-item label="Search">
+          <md-icon>search</md-icon>
+          <md-icon slot="active">search</md-icon>
+        </md-nav-bar-item>
+        <md-nav-bar-item label="Music">
+          <md-icon>library_music</md-icon>
+          <md-icon slot="active">library_music</md-icon>
+        </md-nav-bar-item>
+        <md-nav-bar-item label="Settings">
+          <md-icon>settings</md-icon>
+          <md-icon slot="active">settings</md-icon>
+        </md-nav-bar-item>
+      </md-nav-bar>
+
+      <md-button id="barLayoutToggle">Toggle bar layout</md-button>
+    </main>
+
+    <script>
+      navToggle.onclick = () => {
+        nav.expanded = !nav.expanded;
+      };
+
+      nav.addEventListener('click', (event) => {
+        const item = event.target.closest('md-nav-rail-item');
+        if (!item) return;
+        nav.$items.forEach((navItem) => {
+          navItem.active = navItem === item;
+        });
+      });
+
+      centeredToggle.onclick = () => {
+        nav.centered = !nav.centered;
+      };
+
+      wideIndicatorToggle.onclick = () => {
+        nav.wideIndicator = !nav.wideIndicator;
+      };
+
+      navBar.addEventListener('click', (event) => {
+        const item = event.target.closest('md-nav-bar-item');
+        if (!item) return;
+        navBar.$items.forEach((navItem) => {
+          navItem.active = navItem === item;
+        });
+      });
+
+      barLayoutToggle.onclick = () => {
+        navBar.layout =
+          navBar.layout === 'horizontal' ? 'vertical' : 'horizontal';
+      };
+    </script>
   </body>
 </html>

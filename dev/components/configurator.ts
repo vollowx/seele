@@ -1,8 +1,23 @@
-import { LitElement, html } from 'lit';
+import { LitElement, css, html } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 
 @customElement('dev-configurator')
 export class DevConfigurator extends LitElement {
+  static override styles = css`
+    md-divider {
+      margin-block-end: 32px;
+      margin-block-start: 8px;
+    }
+    slot {
+      height: 40px;
+      display: inline-flex;
+      gap: 4px;
+      flex-direction: column;
+      flex-wrap: wrap;
+      justify-content: end;
+    }
+  `;
+
   @state() private isRtl = false;
   @state() private isDark = false;
 
@@ -13,7 +28,7 @@ export class DevConfigurator extends LitElement {
 
   override connectedCallback() {
     super.connectedCallback();
-    this.isDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+    this.isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
     this._applyDir();
     this._applyTheme();
   }
@@ -91,7 +106,10 @@ export class DevConfigurator extends LitElement {
       <md-tooltip for="toggle-theme">
         ${this._getTooltipText('theme', this.isDark)}
       </md-tooltip>
-      <br />
+
+      <slot></slot>
+
+      <md-divider></md-divider>
     `;
   }
 }

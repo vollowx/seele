@@ -4,20 +4,6 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>form</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Google+Sans:ital,opsz,wght@0,17..18,400;0,17..18,700;1,17..18,400;1,17..18,700&display=swap"
-      rel="stylesheet"
-    />
-
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200"
-    />
-
     <link rel="stylesheet" href="./shared.css" />
     <script type="module" src="./shared.ts"></script>
   </head>
@@ -35,11 +21,21 @@
           <label for="radio-apple">apple</label>
         </div>
         <div>
-          <md-radio name="fruit" value="banana" id="radio-banana" checked></md-radio>
+          <md-radio
+            name="fruit"
+            value="banana"
+            id="radio-banana"
+            checked
+          ></md-radio>
           <label for="radio-banana">banana</label>
         </div>
         <div>
-          <md-radio name="fruit" value="pear" id="radio-pear" disabled></md-radio>
+          <md-radio
+            name="fruit"
+            value="pear"
+            id="radio-pear"
+            disabled
+          ></md-radio>
           <label for="radio-pear">pear</label>
         </div>
         <div>
@@ -103,30 +99,10 @@
 
           <div>
             <h3>checkboxes (native)</h3>
-            <label
-              ><input type="checkbox" id="parentCheckboxNative" /> Native
-              Parent</label
-            >
-            <ul class="list-unstyled">
-              <li>
-                <label>
-                  <input type="checkbox" class="childCheckboxNative" />
-                  Native Child 1
-                </label>
-              </li>
-              <li>
-                <label>
-                  <input type="checkbox" class="childCheckboxNative" />
-                  Native Child 2
-                </label>
-              </li>
-              <li>
-                <label>
-                  <input type="checkbox" class="childCheckboxNative" />
-                  Native Child 3
-                </label>
-              </li>
-            </ul>
+            <label>
+              <input type="checkbox" />
+              Native Checkbox
+            </label>
           </div>
         </div>
       </section>
@@ -245,7 +221,6 @@
       };
 
       setupCheckboxGroup('parentCheckbox', '.childCheckbox');
-      setupCheckboxGroup('parentCheckboxNative', '.childCheckboxNative');
 
       const testForm = document.getElementById('testForm');
       const outputDiv = document.getElementById('output');
