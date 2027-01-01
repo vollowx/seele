@@ -6,12 +6,17 @@ import { badgeStyles } from './badge-styles.css.js';
 // TODO: integrate with md-tab
 @customElement('md-badge')
 export class M3Badge extends LitElement {
-  @property({ type: Number }) value!: number;
-  @property({ type: Number }) max!: number;
-  @property({ type: Boolean, reflect: true, attribute: 'show-zero' }) showZero = false;
+  @property({ type: Number }) value: number | null = null;
+  @property({ type: Number }) max: number | null = null;
+  @property({ type: String }) label = '';
+  @property({ type: Boolean, reflect: true, attribute: 'show-zero' }) showZero =
+    false;
   @property({ type: Boolean, reflect: true }) small = false;
-  @property({ type: Boolean, reflect: true }) left = false;
-  @property({ type: Boolean, reflect: true }) bottom = false;
+  @property({ reflect: true })
+  color: 'tertiary' | 'error' = 'error';
+  @property({ type: Boolean, reflect: true }) start = false;
+  @property({ type: Boolean, reflect: true, attribute: 'block-end' })
+  blockEnd = false;
   @query('[part~="badge"]') $badge!: HTMLSpanElement | null;
 
   static override styles = [badgeStyles];
@@ -19,17 +24,16 @@ export class M3Badge extends LitElement {
     return html`
       <div part="root">
         <slot></slot>
-        <span part="badge">${this.#getDisplayValue()}</span>
+        <span part="badge" aria-hidden="true">${this.#getDisplayValue()}</span>
       </div>
     `;
   }
 
   #getDisplayValue() {
-    const value = this.value;
+    if (this.label) return this.label;
+    if (this.value === null) return '';
     const max = this.max;
-    if (max !== 0 && value > max) {
-      return `${max}+`;
-    }
-    return value;
+    if (max !== null && this.value > max) return `${max}+`;
+    return String(this.value);
   }
 }

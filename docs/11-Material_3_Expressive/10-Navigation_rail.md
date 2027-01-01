@@ -1,6 +1,7 @@
 ---
 title: Navigation rail component - seele/m3
 components:
+  - m3/badge/badge
   - m3/button/icon-button
   - m3/navigation/navigation-rail-item
   - m3/navigation/navigation-rail
@@ -31,10 +32,12 @@ import '@vollowx/seele/m3/navigation/navigation-rail.js';
   <md-nav-rail-item label="Home" active>
     <iconify-icon icon="material-symbols:home-outline"></iconify-icon>
     <iconify-icon slot="active" icon="material-symbols:home"></iconify-icon>
+    <md-badge slot="badge" value="0" circle></md-badge>
   </md-nav-rail-item>
   <md-nav-rail-item label="Search">
     <iconify-icon icon="material-symbols:search"></iconify-icon>
     <iconify-icon slot="active" icon="material-symbols:search"></iconify-icon>
+    <md-badge slot="badge" label="New"></md-badge>
   </md-nav-rail-item>
   <md-nav-rail-item label="Settings">
     <iconify-icon icon="material-symbols:settings-outline"></iconify-icon>
@@ -91,10 +94,11 @@ hydration, it needs to be set on items as well.
 
 ### Slots
 
-| name     | description        |
-| -------- | ------------------ |
-|          | Icon               |
-| `active` | Icon when `active` |
+| name     | description          |
+| -------- | -------------------- |
+|          | Icon                 |
+| `active` | Icon when `active`   |
+| `badge`  | Optional `md-badge`  |
 
 ### Properties
 

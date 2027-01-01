@@ -28,6 +28,7 @@ export class M3NavigationRailItem extends Button {
         </div>
         <slot aria-hidden="true"></slot>
         <slot aria-hidden="true" name="active"></slot>
+        <slot name="badge"></slot>
         <div class="label-wrapper" aria-hidden="true">
           <span class="label-inside">${this.label}</span>
         </div>

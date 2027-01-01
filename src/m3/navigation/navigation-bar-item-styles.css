@@ -19,6 +19,7 @@
 .pill-root {
   align-content: center;
   block-size: 100%;
+  position: relative;
   box-sizing: border-box;
   display: grid;
   grid-template-areas:
@@ -60,7 +61,7 @@ slot {
   display: contents;
 }
 
-::slotted(*) {
+::slotted(:not([slot='badge'])) {
   block-size: 1em;
   fill: currentcolor;
   font-size: 24px;
@@ -70,6 +71,13 @@ slot {
 
 ::slotted([slot='active']) {
   opacity: 0;
+}
+
+::slotted([slot='badge']) {
+  grid-area: pill;
+  inset-block-start: calc(50% - 12px);
+  inset-inline-end: calc(50% - 12px);
+  z-index: 3;
 }
 
 .label {
@@ -95,12 +103,16 @@ slot {
   ::slotted([slot='active']) {
     opacity: 1;
   }
-  ::slotted(:not([slot='active'])) {
+  ::slotted(:not([slot='active']):not([slot='badge'])) {
     opacity: 0;
   }
 }
 
 :host([layout='horizontal']) {
+  ::slotted([slot='badge']) {
+    grid-area: icon;
+  }
+
   .pill-root {
     align-items: center;
     block-size: 40px;

@@ -24,11 +24,7 @@
       }
 
       main {
-        align-items: flex-start;
-        display: flex;
         flex: 1;
-        flex-direction: column;
-        gap: 8px;
         min-width: 0;
         padding: 16px;
       }
@@ -49,14 +45,17 @@
       <md-nav-rail-item label="All" active>
         <md-icon>edit</md-icon>
         <md-icon slot="active">edit</md-icon>
+        <md-badge slot="badge" value="4" circle></md-badge>
       </md-nav-rail-item>
       <md-nav-rail-item label="Music">
         <md-icon>edit</md-icon>
         <md-icon slot="active">edit</md-icon>
+        <md-badge slot="badge" value="0" circle></md-badge>
       </md-nav-rail-item>
       <md-nav-rail-item label="Podcasts">
         <md-icon>edit</md-icon>
         <md-icon slot="active">edit</md-icon>
+        <md-badge slot="badge" label="New"></md-badge>
       </md-nav-rail-item>
       <md-nav-rail-item label="Settings">
         <md-icon>edit</md-icon>
@@ -68,27 +67,81 @@
       <dev-configurator></dev-configurator>
 
       <md-button id="centeredToggle">Toggle centered</md-button>
-
       <md-button id="wideIndicatorToggle">Toggle wide indicator</md-button>
+
+      <br />
+
+      <md-badge value="4" circle>
+        <md-icon-button aria-label="Mail, 4 unread">
+          <md-icon>mail</md-icon>
+        </md-icon-button>
+      </md-badge>
+
+      <md-badge value="120" max="99" circle>
+        <md-icon-button aria-label="Mail, 99+ unread">
+          <md-icon>mail</md-icon>
+        </md-icon-button>
+      </md-badge>
+
+      <md-badge value="0" circle>
+        <md-icon-button aria-label="Mail, new">
+          <md-icon>mail</md-icon>
+        </md-icon-button>
+      </md-badge>
+
+      <md-badge value="0" show-zero circle>
+        <md-icon-button aria-label="Mail, 0 unread">
+          <md-icon>mail</md-icon>
+        </md-icon-button>
+      </md-badge>
+
+      <md-badge label="New" circle>
+        <md-icon-button aria-label="Mail, new">
+          <md-icon>mail</md-icon>
+        </md-icon-button>
+      </md-badge>
+
+      <md-badge value="4" color="tertiary">
+        <md-button>Hohoho</md-button>
+      </md-badge>
+
+      <md-badge value="12" color="tertiary" start circle>
+        <md-icon-button aria-label="Notifications">
+          <md-icon>notifications</md-icon>
+        </md-icon-button>
+      </md-badge>
+
+      <md-badge value="4" start block-end circle>
+        <md-icon-button aria-label="Notifications">
+          <md-icon>notifications</md-icon>
+        </md-icon-button>
+      </md-badge>
+
+      <br />
 
       <md-nav-bar id="navBar" style="width: min(100%, 640px)">
         <md-nav-bar-item label="Home" active>
           <md-icon>home</md-icon>
           <md-icon slot="active">home</md-icon>
+          <md-badge slot="badge" value="4" circle></md-badge>
         </md-nav-bar-item>
         <md-nav-bar-item label="Search">
           <md-icon>search</md-icon>
           <md-icon slot="active">search</md-icon>
+          <md-badge slot="badge" value="0" circle></md-badge>
         </md-nav-bar-item>
         <md-nav-bar-item label="Music">
           <md-icon>library_music</md-icon>
           <md-icon slot="active">library_music</md-icon>
+          <md-badge slot="badge" label="New"></md-badge>
         </md-nav-bar-item>
         <md-nav-bar-item label="Settings">
           <md-icon>settings</md-icon>
           <md-icon slot="active">settings</md-icon>
         </md-nav-bar-item>
       </md-nav-bar>
+
+      <br />
 
       <md-button id="barLayoutToggle">Toggle bar layout</md-button>
     </main>

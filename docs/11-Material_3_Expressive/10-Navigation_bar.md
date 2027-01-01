@@ -1,6 +1,7 @@
 ---
 title: Navigation bar component - seele/m3
 components:
+  - m3/badge/badge
   - m3/navigation/navigation-bar-item
   - m3/navigation/navigation-bar
 ---
@@ -22,10 +23,12 @@ import '@vollowx/seele/m3/navigation/navigation-bar.js';
   <md-nav-bar-item label="Home" active>
     <iconify-icon icon="material-symbols:home-outline"></iconify-icon>
     <iconify-icon slot="active" icon="material-symbols:home"></iconify-icon>
+    <md-badge slot="badge" value="0" circle></md-badge>
   </md-nav-bar-item>
   <md-nav-bar-item label="Search">
     <iconify-icon icon="material-symbols:search"></iconify-icon>
     <iconify-icon slot="active" icon="material-symbols:search"></iconify-icon>
+    <md-badge slot="badge" label="New"></md-badge>
   </md-nav-bar-item>
   <md-nav-bar-item label="Settings">
     <iconify-icon icon="material-symbols:settings-outline"></iconify-icon>
@@ -45,6 +48,7 @@ import '@vollowx/seele/m3/navigation/navigation-bar.js';
   <md-nav-bar-item label="Search" layout="horizontal">
     <iconify-icon icon="material-symbols:search"></iconify-icon>
     <iconify-icon slot="active" icon="material-symbols:search"></iconify-icon>
+    <md-badge slot="badge" value="0" circle></md-badge>
   </md-nav-bar-item>
   <md-nav-bar-item label="Settings" layout="horizontal">
     <iconify-icon icon="material-symbols:settings-outline"></iconify-icon>
@@ -83,10 +87,11 @@ There is no disabled styles for the items since it's not documented.
 
 ### Slots
 
-| name     | description        |
-| -------- | ------------------ |
-|          | Icon               |
-| `active` | Icon when `active` |
+| name     | description          |
+| -------- | -------------------- |
+|          | Icon                 |
+| `active` | Icon when `active`   |
+| `badge`  | Optional `md-badge`  |
 
 ### Properties
 

@@ -31,6 +31,7 @@ export class M3NavigationBarItem extends Button {
           <slot aria-hidden="true"></slot>
           <slot aria-hidden="true" name="active"></slot>
         </div>
+        <slot name="badge"></slot>
         <span class="label" aria-hidden="true">${this.label}</span>
       </div>
     `;
