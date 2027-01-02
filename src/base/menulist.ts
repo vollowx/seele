@@ -8,14 +8,6 @@ import { Popup } from './popup.js';
 
 import type { Menu } from './menu.js';
 
-function setInternalsAriaHasPopup(el: HTMLElement, value: string | null) {
-  if (internals in el) {
-    (el as HTMLElement & { [internals]: ElementInternals })[
-      internals
-    ].ariaHasPopup = value;
-  }
-}
-
 /**
  * A popup that wraps a `Menu`. Use this for standalone menus anchored to a
  * button or other control.
@@ -29,7 +21,6 @@ export class MenuList extends Popup {
   submenu = false;
 
   #focusOnOpen = true;
-  #submenuControl: HTMLElement | null = null;
 
   get $parentMenuList(): MenuList | null {
     if (!this.submenu) return null;
@@ -64,33 +55,22 @@ export class MenuList extends Popup {
     next: HTMLElement | null
   ): void {
     if (prev) {
-      if (prev === this.#submenuControl) {
-        setInternalsAriaHasPopup(prev, null);
-        this.#submenuControl = null;
-      } else {
-        super[handleControlChange](prev, null);
-      }
+      if (!this.submenu) super[handleControlChange](prev, null);
       prev.ariaControlsElements = null;
     }
+    if (!next) return;
 
-    if (next) {
-      if (this.submenu) {
-        setInternalsAriaHasPopup(next, 'menu');
-        this.#submenuControl = next;
-      } else {
-        next.ariaHasPopup = 'menu';
-        super[handleControlChange](null, next);
-      }
-
-      this.updateComplete.then(() => {
-        const menu = this.$menu!;
-        whenReady(menu).then(() => {
-          if (this.$control !== next) return;
-          next.ariaControlsElements = [menu];
-          menu[internals].ariaLabelledByElements = [next];
-        });
-      });
+    if (!this.submenu) {
+      next.ariaHasPopup = 'menu';
+      super[handleControlChange](null, next);
     }
+
+    whenReady(this.$menu!).then(() => {
+      const menu = this.$menu;
+      if (this.$control !== next || !menu) return;
+      next.ariaControlsElements = [menu];
+      menu[internals].ariaLabelledByElements = [next];
+    });
   }
 
   protected override updated(changed: PropertyValues<this>) {

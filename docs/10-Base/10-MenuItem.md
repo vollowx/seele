@@ -7,23 +7,8 @@ title: MenuItem class - seele/base
 - Mixes `Disableable`
 - Mixes [`InternalsAttached`](./20-InternalsAttached.md)
 
-`MenuItem` has the role `menuitem` and accepts a nested `MenuList` in its
-`submenu` slot.
-
-## Properties
-
-| name          | description                           |
-| ------------- | ------------------------------------- |
-| `displayText` | Read-only string; trimmed `innerText` |
-| `$submenu`    | Nested `MenuList`, or `null`          |
-| `hasSubmenu`  | Whether a nested `MenuList` exists    |
-| `submenuOpen` | Whether the submenu is open           |
-
-## Methods
-
-| signature                           | description                                           |
-| ----------------------------------- | ----------------------------------------------------- |
-| `openSubmenu(focus = true) -> void` | Opens the submenu, optionally focusing its first item |
+`MenuItem` has the role `menuitem`. Use [`Submenu`](./10-Submenu.md) to pair it
+with a `MenuList`.
 
 ## `MenuItemAnchor`
 
@@ -53,10 +38,9 @@ from the host (`role="presentation"`).
 
 ### Methods
 
-| signature                | description                  |
-| ------------------------ | ---------------------------- |
-| `click() -> void`        | Clicks the inner `<a>` link  |
-| `_renderAnchor(content)` | Wraps `content` in the `<a>` |
+| signature         | description                 |
+| ----------------- | --------------------------- |
+| `click() -> void` | Clicks the inner `<a>` link |
 
 ## `MenuItemCheckbox`
 

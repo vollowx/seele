@@ -115,6 +115,7 @@ export class Submenu extends InternalsAttached(LitElement) {
     submenu.attach(item);
     submenu.addEventListener('toggle', this.#handleSubmenuToggle.bind(this));
     submenu.addEventListener('keydown', this.#handleSubmenuKeydown.bind(this));
+    item[internals].ariaHasPopup = 'menu';
     item[toggleState]('submenu-open', submenu.open);
     item.ariaExpanded = String(submenu.open);
   }

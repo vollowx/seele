@@ -203,8 +203,8 @@ export class Menu extends InternalsAttached(LitElement) {
     }
     if (event.pointerType !== 'mouse') return;
     const allItems = this.$allItems;
-    const item = this.#findSlottedItem(event, allItems);
-    if (!item) {
+    const hit = this.#getItemFromEvent(event);
+    if (!hit) {
       const target = event.target as Node | null;
       if (
         allItems.some((entry) => {
@@ -216,6 +216,7 @@ export class Menu extends InternalsAttached(LitElement) {
       }
       return;
     }
+    const item = hit.item;
     if (this.#hoverItem === item) return;
     this.clearHoverTimers();
     this.#hoverItem = item;
@@ -320,18 +321,12 @@ export class Menu extends InternalsAttached(LitElement) {
     }
   }
 
-  #findSlottedItem(event: Event, allItems = this.$allItems): MenuItem | null {
+  #getItemFromEvent(event: Event) {
     const item = (event.target as Element | null)?.closest<MenuItem>(
       '[seele-base=menuitem]'
     );
-    return item && allItems.includes(item) ? item : null;
-  }
-
-  #getItemFromEvent(event: Event) {
-    const item = this.#findSlottedItem(event);
-    if (!item) return null;
-    const items = this.$items;
-    const index = items.indexOf(item);
+    if (!item || !this.$allItems.includes(item)) return null;
+    const index = this.$items.indexOf(item);
     return index >= 0 ? { item, index } : null;
   }
 

@@ -17,13 +17,13 @@ title: MenuGroup class - seele/base
 
 ## Properties
 
-| name        | description                                             |
-| ----------- | ------------------------------------------------------- |
-| `label`     | Reflected string; also sets `aria-label`                |
-| `$allItems` | Read-only array of slotted elements that are menu items |
+| name        | description                                                                  |
+| ----------- | ---------------------------------------------------------------------------- |
+| `label`     | Reflected string; also sets `aria-label`                                     |
+| `$allItems` | Read-only array of grouped `MenuItem`s, including nested groups and submenus |
 
 ## Events
 
-| name                    | description                                                    |
-| ----------------------- | -------------------------------------------------------------- |
-| `menu-group-slotchange` | Pass `slotchange` through Shadow Root for `Menu` to revalidate |
+| name                | description                                                    |
+| ------------------- | -------------------------------------------------------------- |
+| `menu-items-change` | Pass `slotchange` through Shadow Root for `Menu` to revalidate |

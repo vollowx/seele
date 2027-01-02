@@ -33,6 +33,7 @@ The delay is kept the same as it is in Windows win32 programs.
 | ---------------- | --------------------------------------------------------------------------------------- |
 | `keepOpenAction` | Boolean; keep the menu from requesting popup hide on action; `keep-open-action` as attr |
 | `bare`           | Reflected boolean; disables default menu focus management and keyboard navigation       |
+| `$menuList`      | The owning [`MenuList`](./10-MenuList.md), if any                                       |
 | `$allItems`      | All slotted and grouped `MenuItem`s, including disabled and hidden items                |
 | `$items`         | Array of currently active `MenuItem`s (excludes disabled/hidden)                        |
 | `currentIndex`   | Number; index of the focused item; `-1` if none                                         |
@@ -45,4 +46,4 @@ The delay is kept the same as it is in Windows win32 programs.
 | `focusLastItem() -> void`                     |                                                                      |
 | `focusItem(item: MenuItem) -> void`           |                                                                      |
 | `closeSubmenus() -> void`                     | Closes any open submenus and clears hover timers                     |
-| `handleKeyDown(event: KeyboardEvent) -> void` | Process keyboard navigation; meant to be called by parent components |
+| `handleKeydown(event: KeyboardEvent) -> void` | Process keyboard navigation; meant to be called by parent components |

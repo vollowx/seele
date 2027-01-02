@@ -17,19 +17,27 @@ the reader reads "... menu" instead of "... application". You should set
 ## Slots
 
 | name | description    |
-| ---  | ---            |
+| ---- | -------------- |
 |      | The menu items |
 
 ## CSS Parts
 
 | name   | description                         |
-| ---    | ---                                 |
+| ------ | ----------------------------------- |
 | `menu` | The internal [`Menu`](./10-Menu.md) |
 
 ## Properties
 
-| name    | description                         |
-| ---     | ---                                 |
-| `$menu` | The internal [`Menu`](./10-Menu.md) |
+| name              | description                                                                                  |
+| ----------------- | -------------------------------------------------------------------------------------------- |
+| `submenu`         | Set by [`Submenu`](./10-Submenu.md); disables trigger listeners and enables submenu behavior |
+| `$menu`           | The internal [`Menu`](./10-Menu.md)                                                          |
+| `$parentMenuList` | The enclosing `MenuList` when `submenu` is true, or `null`                                   |
+
+## Methods
+
+| signature                    | description                           |
+| ---------------------------- | ------------------------------------- |
+| `showWithoutFocus() -> void` | Opens without focusing the first item |
 
 Inherits all [`Popup`](./10-Popup.md) properties.
