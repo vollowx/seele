@@ -58,7 +58,7 @@ slot {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  :host(:not(:state(--fade-animation), :state(--no-animation))) {
+  :host(:not(:state(--fade-animation))) {
     border-radius: 16px / 32px; /* roughly fixes border-radius being squished during transformation */
     transform: scaleY(0.5);
 
@@ -70,12 +70,12 @@ slot {
       overlay var(--_f) allow-discrete;
   }
 
-  :host(:not(:state(--fade-animation), :state(--no-animation))) slot {
+  :host(:not(:state(--fade-animation))) slot {
     opacity: 0;
     transition: opacity 67ms;
   }
 
-  :host(:not(:state(--fade-animation), :state(--no-animation)):popover-open) {
+  :host(:not(:state(--fade-animation)):popover-open) {
     border-radius: 16px;
     opacity: 1;
     transform: scaleY(1);
@@ -92,7 +92,7 @@ slot {
   }
 
   @starting-style {
-    :host(:not(:state(--fade-animation), :state(--no-animation)):popover-open) {
+    :host(:not(:state(--fade-animation)):popover-open) {
       border-radius: 16px / 32px;
       opacity: 0;
       transform: scaleY(0.5);
