@@ -22,6 +22,7 @@ import './m3/loading/loading.js';
 import './m3/menu/menu.js';
 import './m3/menu/menu-list.js';
 import './m3/menu/menu-group.js';
+import './m3/menu/submenu.js';
 import './m3/menu/menu-item.js';
 import './m3/menu/menu-link.js';
 import './m3/menu/menu-checkbox.js';

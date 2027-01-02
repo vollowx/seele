@@ -1,6 +1,5 @@
 :host {
   --md-item-horizontal-gap: 12px;
-  background-color: var(--_background, transparent);
   border-radius: 4px;
   display: flex;
   outline: 0;

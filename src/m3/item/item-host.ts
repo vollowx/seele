@@ -46,9 +46,9 @@ export function renderM3Item({
 
 export function getM3ItemLabel(host: LitElement): string {
   const defaultSlot =
-    host.renderRoot.querySelector<HTMLSlotElement>('slot:not([name])')!;
-  return defaultSlot
-    .assignedNodes({ flatten: true })
+    host.renderRoot?.querySelector<HTMLSlotElement>('slot:not([name])');
+  if (!defaultSlot) return '';
+  return Array.from(defaultSlot.assignedNodes({ flatten: true }))
     .map((node) => node.textContent)
     .join('')
     .trim();

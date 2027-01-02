@@ -3,6 +3,7 @@ title: Menu component - seele/m3
 components:
   - m3/menu/menu-list
   - m3/menu/menu-group
+  - m3/menu/submenu
   - m3/menu/menu-item
   - m3/menu/menu-link
   - m3/menu/menu-checkbox
@@ -17,6 +18,7 @@ components:
 import '@vollowx/seele/m3/divider/divider.js';
 import '@vollowx/seele/m3/menu/menu-list.js';
 import '@vollowx/seele/m3/menu/menu-group.js';
+import '@vollowx/seele/m3/menu/submenu.js';
 import '@vollowx/seele/m3/menu/menu-item.js';
 import '@vollowx/seele/m3/menu/menu-link.js';
 import '@vollowx/seele/m3/menu/menu-checkbox.js';
@@ -39,16 +41,21 @@ import '@vollowx/seele/m3/menu/menu-radio.js';
     <iconify-icon slot="end" icon="material-symbols:window"></iconify-icon>
   </md-menu-item>
   <md-divider inset></md-divider>
-  <md-menu-item>
-    Open File...
-    <iconify-icon slot="end" icon="material-symbols:arrow-right"></iconify-icon>
+  <md-submenu>
+    <md-menu-item>
+      Open File...
+      <iconify-icon
+        slot="end"
+        icon="material-symbols:arrow-right"
+      ></iconify-icon>
+    </md-menu-item>
     <md-menu-list slot="submenu">
       <md-menu-item>10-Menu.md</md-menu-item>
       <md-menu-item>dialog.ts</md-menu-item>
       <md-menu-item>menulist.ts</md-menu-item>
       <md-menu-item>README.md</md-menu-item>
     </md-menu-list>
-  </md-menu-item>
+  </md-submenu>
   <md-menu-item>Open Folder...</md-menu-item>
   <md-divider inset></md-divider>
   <md-menu-item>Save</md-menu-item>
@@ -119,9 +126,9 @@ this for standalone menus anchored to a button or other control.
 
 ### CSS Custom Properties
 
-| name                   | description                                                              |
-| ---------------------- | ------------------------------------------------------------------------ |
-| `--md-popup-animation` | `scale` or `fade`; defaults to `scale` for menus and `fade` for submenus |
+| name                   | description                                                                       |
+| ---------------------- | --------------------------------------------------------------------------------- |
+| `--md-popup-animation` | `scale`, `fade`, or `none`; defaults to `scale` for menus and `fade` for submenus |
 
 ### Properties
 
@@ -139,6 +146,10 @@ A menu without popup or positioning, used inside `M3MenuList`.
 ## `M3MenuGroup`
 
 - Inherits [`MenuGroup`](../10-Base/10-MenuGroup.md)
+
+## `M3Submenu`
+
+- Inherits [`Submenu`](../10-Base/10-Submenu.md)
 
 ## `M3MenuItem`
 

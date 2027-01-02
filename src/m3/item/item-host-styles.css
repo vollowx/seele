@@ -1,8 +1,7 @@
 :host {
   --md-focus-ring-shape: 12px;
   --md-focus-ring-inward-offset: -3px;
-  background-color: var(--_background, transparent);
-  border-radius: 4px;
+  border-radius: var(--_item-border-radius, 4px);
   display: flex;
   outline: 0;
   -webkit-tap-highlight-color: transparent;
@@ -11,27 +10,24 @@
 }
 
 :host(:not([hidden], :state(selected), :state(checked)):first-of-type) {
-  border-radius: 12px 12px 4px 4px;
+  border-radius: var(--_item-border-radius, 12px 12px 4px 4px);
 }
 
 :host(:not([hidden], :state(selected), :state(checked)):last-of-type) {
-  border-radius: 4px 4px 12px 12px;
+  border-radius: var(--_item-border-radius, 4px 4px 12px 12px);
 }
 
 :host(:is(:state(selected), :state(checked))) {
-  --md-item-supporting-text-color: var(
-    --_selected-item-color,
-    var(--md-sys-color-on-tertiary-container)
-  );
   background-color: var(
     --_selected-item-background,
     var(--md-sys-color-tertiary-container)
   );
-  border-radius: 12px;
   color: var(--_selected-item-color, var(--md-sys-color-on-tertiary-container));
+  --md-item-supporting-text-color: currentColor;
+  border-radius: 12px;
 }
 
-:host(:is(:disabled, :state(disabled))) {
+:host(:state(disabled)) {
   cursor: default;
   opacity: 0.3;
   pointer-events: none;
@@ -83,18 +79,22 @@ md-ripple::before {
 
 @media (forced-colors: active) {
   :host {
+    --_selected-item-background: Highlight;
+    --_selected-item-color: HighlightText;
+    --md-item-supporting-text-color: currentColor;
+    background-color: ButtonFace;
+    color: ButtonText;
     forced-color-adjust: none;
-    color: CanvasText;
   }
-  :host(:hover) {
-    background: Highlight;
+
+  :host(:not(:state(disabled)):hover) {
+    background-color: Highlight;
     color: HighlightText;
   }
-  :host(:is(:state(selected), :state(checked))) {
-    background: Highlight;
-    color: HighlightText;
-  }
-  :host(:is(:disabled, :state(disabled))) {
+
+  :host(:state(disabled)) {
+    background-color: Canvas;
     color: GrayText;
+    opacity: 1;
   }
 }

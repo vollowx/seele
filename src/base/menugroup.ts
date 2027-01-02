@@ -3,11 +3,12 @@ import { property, queryAssignedElements } from 'lit/decorators.js';
 
 import { internals } from './mixins/internals-attached.js';
 import { List } from './list.js';
-import type { MenuItem } from './menuitem.js';
+import { collectMenuItems, type MenuItem } from './menuitem.js';
 
 /**
  * @csspart label
  * @csspart items
+ * @fires {Event} menu-items-change - Fires when slotted items change.
  */
 export class MenuGroup extends List {
   protected override _role = 'group';
@@ -43,12 +44,10 @@ export class MenuGroup extends List {
   }
 
   #handleSlotchange() {
-    this.dispatchEvent(new Event('menu-group-slotchange', { bubbles: true }));
+    this.dispatchEvent(new Event('menu-items-change', { bubbles: true }));
   }
 
   get $allItems(): Array<MenuItem> {
-    return (this._slotItems ?? []).filter(
-      (item): item is MenuItem => item.getAttribute('seele-base') === 'menuitem'
-    );
+    return collectMenuItems(this._slotItems);
   }
 }
