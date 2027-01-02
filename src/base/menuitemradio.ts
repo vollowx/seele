@@ -1,6 +1,7 @@
 import { PropertyValues } from 'lit';
 import { property } from 'lit/decorators.js';
 
+import { Checkable } from './mixins/checkable.js';
 import {
   internals,
   toggleState,
@@ -10,15 +11,13 @@ import { activateMenuItem, MenuItem } from './menuitem.js';
 
 const GROUP_SELECTOR = '[seele-base=menugroup], md-menu';
 
-export class MenuItemRadio extends MenuItem {
+export class MenuItemRadio extends Checkable(MenuItem) {
   protected override _role = 'menuitemradio';
 
-  @property({ type: Boolean }) checked = false;
   @property() value = '';
 
   constructor() {
     super();
-    this.checked = this.hasAttribute('checked');
     this[updateInternals]();
   }
 

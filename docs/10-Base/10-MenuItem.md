@@ -61,16 +61,16 @@ from the host (`role="presentation"`).
 ## `MenuItemCheckbox`
 
 - Inherits [`MenuItem`](#menuitem)
+- Mixes [`Checkable`](./20-Checkable.md)
 
 `MenuItemCheckbox` has the `menuitemcheckbox` role and toggles `checked` when
 activated.
 
 ### Properties
 
-| name      | description |
-| --------- | ----------- |
-| `checked` |             |
-| `value`   |             |
+| name    | description |
+| ------- | ----------- |
+| `value` |             |
 
 ### Events
 
@@ -81,6 +81,7 @@ activated.
 ## `MenuItemRadio`
 
 - Inherits [`MenuItem`](#menuitem)
+- Mixes [`Checkable`](./20-Checkable.md)
 
 `MenuItemRadio` has the `menuitemradio` role. Checking one unchecks other
 `MenuItemRadio` elements in the nearest `fieldset`, [`MenuGroup`](./10-MenuGroup.md),
@@ -88,10 +89,9 @@ activated.
 
 ### Properties
 
-| name      | description |
-| --------- | ----------- |
-| `checked` |             |
-| `value`   |             |
+| name    | description |
+| ------- | ----------- |
+| `value` |             |
 
 ### Events
 
