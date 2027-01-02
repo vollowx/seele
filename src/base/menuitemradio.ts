@@ -16,11 +16,6 @@ export class MenuItemRadio extends Checkable(MenuItem) {
 
   @property() value = '';
 
-  constructor() {
-    super();
-    this[updateInternals]();
-  }
-
   override connectedCallback() {
     super.connectedCallback();
     if (this.checked) this.#uncheckSiblings();

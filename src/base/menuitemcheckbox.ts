@@ -14,11 +14,6 @@ export class MenuItemCheckbox extends Checkable(MenuItem) {
 
   @property() value = '';
 
-  constructor() {
-    super();
-    this[updateInternals]();
-  }
-
   protected override updated(changed: PropertyValues<this>) {
     super.updated(changed);
     if (changed.has('checked')) {
