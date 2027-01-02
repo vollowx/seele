@@ -38,6 +38,7 @@ Others:
 Core mixins:
 
 - [Attachable](./20-Attachable.md)
+- [Checkable](./20-Checkable.md)
 - [FocusDelegated](./20-FocusDelegated.md)
 - [FormAssociated](./20-FormAssociated.md)
 - [InternalsAttached](./20-InternalsAttached.md)

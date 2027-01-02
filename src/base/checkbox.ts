@@ -1,6 +1,7 @@
-import { isServer, LitElement } from 'lit';
+import { isServer, LitElement, PropertyValues } from 'lit';
 import { property } from 'lit/decorators.js';
 
+import { Checkable } from './mixins/checkable.js';
 import { FormAssociated } from './mixins/form-associated.js';
 import {
   InternalsAttached,
@@ -15,10 +16,9 @@ const PROPERTY_FROM_ARIA_CHECKED = {
   mixed: 'indeterminate',
 };
 
-const Base = FormAssociated(InternalsAttached(LitElement));
+const Base = Checkable(FormAssociated(InternalsAttached(LitElement)));
 
 export class Checkbox extends Base {
-  @property({ type: Boolean }) checked = false;
   @property({ type: Boolean }) indeterminate = false;
   @property({ type: Boolean, reflect: true }) required = false;
 
@@ -28,7 +28,6 @@ export class Checkbox extends Base {
     super();
     this[internals].role = 'checkbox';
 
-    this.checked = this.hasAttribute('checked');
     this.indeterminate = this.hasAttribute('indeterminate');
     this.updateState();
 
@@ -39,7 +38,7 @@ export class Checkbox extends Base {
     }
   }
 
-  protected override updated(changed: Map<string, any>) {
+  protected override updated(changed: PropertyValues<this>) {
     if (
       changed.has('checked') ||
       changed.has('disabled') ||
@@ -131,7 +130,7 @@ export class Checkbox extends Base {
   }
 
   formResetCallback() {
-    this.checked = this.hasAttribute('checked');
+    this._resetChecked();
   }
 
   formStateRestoreCallback(state: string, _reason: string) {

@@ -10,6 +10,7 @@ mixins at once, hence mixins are divided into two groups:
 
 Core mixins:
 - `Attachable`
+- `Checkable`
 - `Disableable`
 - `FocusDelegated`
 - `FormAssociated`

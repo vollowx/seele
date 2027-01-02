@@ -6,17 +6,17 @@ title: Radio class - seele/base
 
 - Mixes [`InternalsAttached`](./20-InternalsAttached.md)
 - Mixes [`FormAssociated`](./20-FormAssociated.md)
+- Mixes [`Checkable`](./20-Checkable.md)
 
 ## Events
 
 | name     | description |
-| ---      | ---         |
+| -------- | ----------- |
 | `input`  |             |
 | `change` |             |
 
 ## Properties
 
-name      | description
----       | ---
-`value`   | String
-`checked` | Boolean
+| name    | description |
+| ------- | ----------- |
+| `value` | String      |
