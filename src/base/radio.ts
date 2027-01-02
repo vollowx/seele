@@ -1,5 +1,6 @@
 import { isServer, LitElement, PropertyValues } from 'lit';
 import { property } from 'lit/decorators.js';
+import { Checkable } from './mixins/checkable.js';
 import { FormAssociated } from './mixins/form-associated.js';
 import {
   InternalsAttached,
@@ -8,14 +9,15 @@ import {
   updateInternals,
 } from './mixins/internals-attached.js';
 
-export class Radio extends FormAssociated(InternalsAttached(LitElement)) {
+export class Radio extends Checkable(
+  FormAssociated(InternalsAttached(LitElement))
+) {
   // Static hidden registry: Scope (Form or RootNode) -> Name -> Set<Radio>
   static #registry = new Map<Node, Map<string, Set<Radio>>>();
   #currentScope: Node | null = null;
   #currentName = '';
 
   @property({ type: String }) value!: string;
-  @property({ type: Boolean }) checked = false;
 
   constructor() {
     super();
@@ -200,7 +202,7 @@ export class Radio extends FormAssociated(InternalsAttached(LitElement)) {
   }
 
   formResetCallback(): void {
-    this.checked = this.hasAttribute('checked');
+    this._resetChecked();
   }
 
   formStateRestoreCallback(state: string | null): void {
