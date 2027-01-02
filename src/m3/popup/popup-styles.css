@@ -103,3 +103,9 @@ slot {
     }
   }
 }
+
+@media (forced-colors: active) {
+  :host {
+    border: 1px solid CanvasText;
+  }
+}

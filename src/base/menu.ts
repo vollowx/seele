@@ -8,6 +8,7 @@ import { internals, InternalsAttached } from './mixins/internals-attached.js';
 import {
   createTypeahead,
   handleKeydownPagedNavigation,
+  typeaheadLabel,
   setupPointerActivation,
 } from './controllers/list-controller.js';
 import { RovingListController } from './controllers/roving-list-controller.js';
@@ -145,7 +146,7 @@ export class Menu extends InternalsAttached(LitElement) {
       );
     },
   });
-  readonly #typeahead = createTypeahead(this.listController);
+  readonly #typeahead = createTypeahead(this.listController, typeaheadLabel);
 
   #handleSlotChange = () => {
     this.listController.handleSlotchange();

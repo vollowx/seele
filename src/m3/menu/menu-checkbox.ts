@@ -1,7 +1,7 @@
 import { customElement } from 'lit/decorators.js';
 
 import { MenuItemCheckbox } from '../../base/menuitemcheckbox.js';
-import { M3ListItemLookalike } from '../list/list-item.js';
+import { M3ItemHostMixin, renderM3Item } from '../item/item-host.js';
 import { listItemCheckmark } from '../styles/templates.js';
 
 /**
@@ -10,9 +10,9 @@ import { listItemCheckmark } from '../styles/templates.js';
  * @slot - contents in md-item
  */
 @customElement('md-menu-checkbox')
-export class M3MenuCheckbox extends M3ListItemLookalike(MenuItemCheckbox) {
+export class M3MenuCheckbox extends M3ItemHostMixin(MenuItemCheckbox) {
   override render() {
-    return this.renderM3ListItem({ start: listItemCheckmark });
+    return renderM3Item({ start: listItemCheckmark });
   }
 }
 

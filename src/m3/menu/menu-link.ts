@@ -1,7 +1,7 @@
 import { customElement } from 'lit/decorators.js';
 
 import { MenuItemAnchor } from '../../base/menuitem-anchor.js';
-import { M3ListItemLookalike } from '../list/list-item.js';
+import { M3ItemHostMixin, renderM3Item } from '../item/item-host.js';
 import { menuLinkStyles } from './menu-link-styles.css.js';
 
 /**
@@ -12,11 +12,11 @@ import { menuLinkStyles } from './menu-link-styles.css.js';
  * @slot - contents in md-item
  */
 @customElement('md-menu-link')
-export class M3MenuLink extends M3ListItemLookalike(MenuItemAnchor) {
+export class M3MenuLink extends M3ItemHostMixin(MenuItemAnchor) {
   static override styles = [...super.styles, menuLinkStyles];
 
   override render() {
-    return this._renderAnchor(this.renderM3ListItem());
+    return this._renderAnchor(renderM3Item());
   }
 }
 

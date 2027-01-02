@@ -7,6 +7,7 @@ import {
   toggleState,
   updateInternals,
 } from './mixins/internals-attached.js';
+import { typeaheadLabel } from './controllers/list-controller.js';
 import { Disableable } from './mixins/disableable.js';
 import type { MenuList } from './menulist.js';
 
@@ -17,7 +18,7 @@ export const activateMenuItem = Symbol('activateMenuItem');
 export class MenuItem extends Disableable(InternalsAttached(LitElement)) {
   protected _role = 'menuitem';
 
-  get displayText(): string {
+  get [typeaheadLabel](): string {
     return this.innerText.trim();
   }
 

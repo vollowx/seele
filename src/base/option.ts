@@ -1,18 +1,32 @@
-import { isServer } from 'lit';
+import { isServer, PropertyValues } from 'lit';
 import { property } from 'lit/decorators.js';
 
+import { focusVisible } from '../core/focus.js';
+import { typeaheadLabel } from './controllers/list-controller.js';
 import { ListItem } from './listitem.js';
-import { internals, updateInternals } from './mixins/internals-attached.js';
+import { Disableable } from './mixins/disableable.js';
+import {
+  internals,
+  toggleState,
+  updateInternals,
+} from './mixins/internals-attached.js';
 
 const selected = Symbol('selected');
 const dirtySelected = Symbol('dirtySelected');
 export const setOptionSelected = Symbol('setOptionSelected');
 
-export class Option extends ListItem {
-  override _role = 'option';
+export class Option extends Disableable(ListItem) {
+  protected override _role = 'option';
+
+  @property({ type: Boolean, reflect: true }) focused = false;
 
   declare private [selected]?: boolean;
   declare private [dirtySelected]?: boolean;
+
+  constructor() {
+    super();
+    this[updateInternals]();
+  }
 
   @property({ type: Boolean, attribute: false })
   get selected() {
@@ -42,14 +56,21 @@ export class Option extends ListItem {
 
   override connectedCallback() {
     super.connectedCallback();
+    this[updateInternals]();
     if (!isServer) {
       this.dispatchEvent(new Event('option-change', { bubbles: true }));
     }
   }
 
-  protected override updated(changed: Map<string, any>) {
+  protected override updated(changed: PropertyValues<this>) {
     super.updated(changed);
-    if (changed.has('selected')) this[updateInternals]();
+    if (
+      changed.has('selected') ||
+      changed.has('disabled') ||
+      changed.has('focused')
+    ) {
+      this[updateInternals]();
+    }
     if (
       this.hasUpdated &&
       this.isConnected &&
@@ -62,9 +83,19 @@ export class Option extends ListItem {
   override [updateInternals]() {
     super[updateInternals]();
     this[internals].ariaSelected = this.selected ? 'true' : 'false';
-    this.selected
-      ? this[internals].states.add('selected')
-      : this[internals].states.delete('selected');
+    this[toggleState]('selected', this.selected);
+    this[toggleState]('focus-visible', this.focused && focusVisible);
+  }
+
+  // `ListBox` tracks focus with `aria-activedescendant`; keep options untabbable.
+  override _updateTabIndex(): void {}
+
+  override focus(): void {
+    this.focused = true;
+  }
+
+  override blur(): void {
+    this.focused = false;
   }
 
   override attributeChangedCallback(
@@ -81,10 +112,6 @@ export class Option extends ListItem {
     }
   }
 
-  override formDisabledCallback(_disabled: boolean) {
-    // Fieldset disabling must not change the option's own disabled attribute.
-  }
-
   resetSelection() {
     this[dirtySelected] = false;
     this.setDefaultSelection(this.hasAttribute('selected'));
@@ -98,7 +125,7 @@ export class Option extends ListItem {
 
   @property({ noAccessor: true })
   get value(): string {
-    return this.getAttribute('value') ?? this.textContent?.trim() ?? '';
+    return this.getAttribute('value') ?? this[typeaheadLabel];
   }
   set value(value: string) {
     this.setAttribute('value', value);

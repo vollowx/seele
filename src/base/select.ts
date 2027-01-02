@@ -6,7 +6,10 @@ import { InternalsAttached } from './mixins/internals-attached.js';
 import { FocusDelegated } from './mixins/focus-delegated.js';
 import { FormAssociated } from './mixins/form-associated.js';
 import { SelectAPIMixin } from './mixins/select-api-mixin.js';
-import { isTypeaheadKey } from './controllers/list-controller.js';
+import {
+  isTypeaheadKey,
+  typeaheadLabel,
+} from './controllers/list-controller.js';
 
 import { closePopupOnFocusOut, type Popup } from './popup.js';
 import type {
@@ -131,7 +134,7 @@ export class Select extends Base {
     const selected = this.$selectedItems;
     if (selected.length) {
       this.displayText = selected
-        .map((option) => option.displayText)
+        .map((option) => option[typeaheadLabel])
         .join(', ');
     } else if (this.$allItems.length || !this.displayText) {
       this.displayText = '';

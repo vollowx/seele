@@ -1,105 +1,23 @@
 :host {
-  --md-focus-ring-shape: 12px;
-  --md-focus-ring-inward-offset: -3px;
+  --md-item-horizontal-gap: 12px;
   background-color: var(--_background, transparent);
   border-radius: 4px;
   display: flex;
   outline: 0;
-  -webkit-tap-highlight-color: transparent;
   -webkit-user-select: none;
   user-select: none;
 }
 
-:host(:not([hidden], :state(selected), :state(checked)):first-of-type) {
-  border-radius: 12px 12px 4px 4px;
+:host(:not([hidden]):first-of-type) {
+  border-radius: 16px 16px 4px 4px;
 }
 
-:host(:not([hidden], :state(selected), :state(checked)):last-of-type) {
-  border-radius: 4px 4px 12px 12px;
+:host(:not([hidden]):last-of-type) {
+  border-radius: 4px 4px 16px 16px;
 }
 
-:host(:is(:state(selected), :state(checked))) {
-  --md-item-supporting-text-color: var(
-    --_selected-item-color,
-    var(--md-sys-color-on-tertiary-container)
-  );
-  background-color: var(
-    --_selected-item-background,
-    var(--md-sys-color-tertiary-container)
-  );
-  border-radius: 12px;
-  color: var(--_selected-item-color, var(--md-sys-color-on-tertiary-container));
-}
-
-:host(:is(:disabled, :state(disabled))) {
-  cursor: default;
-  opacity: 0.3;
-  pointer-events: none;
-}
-
-md-item,
-md-item div[slot='container'] {
+md-item {
   border-radius: inherit;
-}
-
-md-ripple::before {
-  transition: none;
-}
-
-.checkmark-container {
-  display: flex;
-  flex: none;
-  height: 20px;
-  margin-inline-end: -8px;
-  opacity: 0;
-  overflow: hidden;
-  width: 0;
-  transition:
-    opacity var(--md-sys-motion-effects-fast-duration, 150ms)
-      var(--md-sys-motion-effects-fast, ease),
-    width var(--md-sys-motion-effects-fast-duration, 150ms)
-      var(--md-sys-motion-effects-fast, ease),
-    margin-inline-end var(--md-sys-motion-effects-fast-duration, 150ms)
-      var(--md-sys-motion-effects-fast, ease);
-}
-
-.checkmark-container .checkmark {
-  flex: none;
-  height: 20px;
-  width: 20px;
-}
-
-:host(:is(:state(selected), :state(checked))) .checkmark-container {
-  opacity: 1;
-  width: 20px;
-  margin-inline-end: 0;
-}
-
-@media (prefers-reduced-motion) {
-  .checkmark-container {
-    transition: none;
-  }
-}
-
-/* TODO: temporarilyh removed for consistency when dragging */
-/* md-ripple::part(ripple) { */
-/*   display: none; */
-/* } */
-
-@media (forced-colors: active) {
-  :host {
-    forced-color-adjust: none;
-    color: CanvasText;
-  }
-  :host(:hover) {
-    background: Highlight;
-    color: HighlightText;
-  }
-  :host(:is(:state(selected), :state(checked))) {
-    background: Highlight;
-    color: HighlightText;
-  }
-  :host(:is(:disabled, :state(disabled))) {
-    color: GrayText;
-  }
+  min-height: calc(56px + 4px * var(--md-sys-spacing-density, 0));
+  padding: calc(10px + 2px * var(--md-sys-spacing-density, 0)) 16px;
 }

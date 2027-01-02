@@ -42,12 +42,13 @@ options are toggled, and selected labels are shown separated by commas.
 ### Properties
 
 | name             | description                                         |
-| ---              | ---                                                 |
+| ---------------- | --------------------------------------------------- |
 | `label`          |                                                     |
 | `supportingText` | Reflected string; `supporting-text` as an attribute |
 
 ## `M3Option`
 
 - Inherits [`Option`](../10-Base/10-Option.md)
+- Mixes `M3ItemHostMixin`
 
 [overview]: https://m3.material.io/components/selects/overview

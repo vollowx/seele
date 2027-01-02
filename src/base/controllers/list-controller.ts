@@ -261,8 +261,8 @@ export function isTypeaheadKey(event: KeyboardEvent): boolean {
   return event.key.length === 1 && event.key !== ' ' && !hasModifier(event);
 }
 
-// TODO: apply labelGetter to menus and lists, the bug might not show up with
-//       iconify but will occur with text icons
+export const typeaheadLabel = Symbol('typeaheadLabel');
+
 export function createTypeahead<Item extends HTMLElement>(
   list: ListController<Item>,
   labelGetter: symbol | null = null

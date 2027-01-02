@@ -143,21 +143,21 @@ A menu without popup or positioning, used inside `M3MenuList`.
 ## `M3MenuItem`
 
 - Inherits [`MenuItem`](../10-Base/10-MenuItem.md)
-- Mixes `M3ListItemLookalike`
+- Mixes `M3ItemHostMixin`
 
 ## `M3MenuLink`
 
 - Inherits [`MenuItemAnchor`](../10-Base/10-MenuItem.md#menuitemanchor)
-- Mixes `M3ListItemLookalike`
+- Mixes `M3ItemHostMixin`
 
 ## `M3MenuCheckbox`
 
 - Inherits [`MenuItemCheckbox`](../10-Base/10-MenuItem.md#menuitemcheckbox)
-- Mixes `M3ListItemLookalike`
+- Mixes `M3ItemHostMixin`
 
 ## `M3MenuRadio`
 
 - Inherits [`MenuItemRadio`](../10-Base/10-MenuItem.md#menuitemradio)
-- Mixes `M3ListItemLookalike`
+- Mixes `M3ItemHostMixin`
 
 [overview]: https://m3.material.io/components/menus/overview

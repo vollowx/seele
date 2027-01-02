@@ -2,10 +2,12 @@ import { LitElement, html, PropertyValues, isServer } from 'lit';
 import { property, query, queryAssignedElements } from 'lit/decorators.js';
 
 import { whenReady } from '../core/when-ready.js';
+import { typeaheadLabel } from './controllers/list-controller.js';
 import { InternalsAttached } from './mixins/internals-attached.js';
 import { FocusDelegated } from './mixins/focus-delegated.js';
 
 import type { Input } from './input.js';
+import type { Option } from './option.js';
 import { closePopupOnFocusOut, type Popup } from './popup.js';
 import type { MenuActionEvent } from './menu.js';
 import type {
@@ -27,7 +29,7 @@ export class Autocomplete extends Base {
   @queryAssignedElements({ slot: 'input', flatten: true })
   $slottedInput!: HTMLElement[];
   @queryAssignedElements({ flatten: true })
-  $slottedItems!: HTMLElement[];
+  $slottedItems!: Option[];
 
   get $input(): Input | undefined {
     return this.$slottedInput[0] as Input | undefined;
@@ -135,7 +137,7 @@ export class Autocomplete extends Base {
     }
   }
 
-  async #handleItemReady(item: HTMLElement) {
+  async #handleItemReady(item: Option) {
     await whenReady(item);
     if (!this.isConnected || !this.$slottedItems.includes(item)) return;
     if (!this.#boundInput || !this.#awaitingMatch || !this.open) return;
@@ -150,7 +152,7 @@ export class Autocomplete extends Base {
   #firstMatch(value: string) {
     if (!value) return undefined;
     return this.$listbox.$items.find((item) =>
-      item.textContent?.trim().toLowerCase().startsWith(value.toLowerCase())
+      item[typeaheadLabel].toLowerCase().startsWith(value.toLowerCase())
     );
   }
 
@@ -179,10 +181,10 @@ export class Autocomplete extends Base {
 
   #applyInlineAutoComplete(
     inputEl: HTMLInputElement,
-    item: HTMLElement,
+    item: Option,
     typedValue: string
   ) {
-    const suggestion = item.textContent?.trim() || '';
+    const suggestion = item[typeaheadLabel];
 
     if (suggestion.toLowerCase().startsWith(typedValue.toLowerCase())) {
       this.#boundInput!.value = suggestion;
@@ -197,7 +199,7 @@ export class Autocomplete extends Base {
     const normalizedSearch = searchTerm.toLowerCase();
 
     this.$slottedItems.forEach((item) => {
-      const text = (item.textContent || '').toLowerCase().trim();
+      const text = item[typeaheadLabel].toLowerCase();
       const isMatch = text.startsWith(normalizedSearch);
 
       item.hidden = !isMatch;
@@ -239,9 +241,7 @@ export class Autocomplete extends Base {
   ) {
     const selectedItem = event.detail.item;
     const newValue =
-      selectedItem.getAttribute('value') ||
-      selectedItem.textContent?.trim() ||
-      '';
+      selectedItem.getAttribute('value') || selectedItem[typeaheadLabel];
 
     const input = this.#boundInput;
     if (input) {
