@@ -1,0 +1,30 @@
+:host([quick]) [part='menu'] {
+  transition: none !important;
+}
+
+slot {
+  display: contents;
+}
+
+[part='menu'] {
+  opacity: 1;
+  transition: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :host(:not(:state(--fade-animation))) [part='menu'] {
+    opacity: 0;
+    transition: opacity 67ms;
+  }
+
+  :host(:not(:state(--fade-animation)):popover-open) [part='menu'] {
+    opacity: 1;
+    transition: opacity 67ms linear 67ms;
+  }
+
+  @starting-style {
+    :host(:not(:state(--fade-animation)):popover-open) [part='menu'] {
+      opacity: 0;
+    }
+  }
+}

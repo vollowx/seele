@@ -12,7 +12,11 @@ import type { MenuList } from './menulist.js';
 
 import { hiddenStyles } from './hidden-styles.css.js';
 
+export const activateMenuItem = Symbol('activateMenuItem');
+
 export class MenuItem extends Disableable(InternalsAttached(LitElement)) {
+  protected _role = 'menuitem';
+
   get displayText(): string {
     return this.innerText.trim();
   }
@@ -21,17 +25,19 @@ export class MenuItem extends Disableable(InternalsAttached(LitElement)) {
 
   constructor() {
     super();
-    this[internals].role = 'menuitem';
     this[updateInternals]();
   }
 
   override connectedCallback() {
     super.connectedCallback();
+    this[internals].role = this._role;
     if (!this.hasAttribute('seele-base')) {
       this.setAttribute('seele-base', 'menuitem');
     }
     this[internals].ariaHasPopup = this.hasSubmenu ? 'menu' : null;
   }
+
+  [activateMenuItem](_event?: Event): boolean | void {}
 
   get $submenu(): MenuList | null {
     return this.querySelector<MenuList>('md-menu-list');

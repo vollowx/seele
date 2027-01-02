@@ -3,6 +3,7 @@ import { Button } from '../../base/button.js';
 import { ButtonToggleMixin } from '../../base/mixins/button-toggle-mixin.js';
 
 import { chipStyles } from './chip-styles.css.js';
+import { checkmark } from '../styles/templates.js';
 import { targetStyles } from '../target-styles.css.js';
 
 import '../focus-ring/focus-ring.js';
@@ -21,7 +22,6 @@ import { property } from 'lit/decorators.js';
  * @slot icon-checked - checked icon
  *
  * TODO: Add dropdown trigger
- * TODO: Add chip group
  * TODO: [avatar] styles, pending thoughts on the avatar implementation
  */
 export class M3FilterChip extends ButtonToggleMixin(Button) {
@@ -42,15 +42,7 @@ export class M3FilterChip extends ButtonToggleMixin(Button) {
           name="icon"
           @slotchange=${this.#handleIconSlotchange}
         ></slot>
-        <slot part="icon-checked" name="icon-checked">
-          <svg viewBox="0 0 24 24">
-            <path d="M0 0h24v24H0z" fill="none" />
-            <path
-              fill="currentColor"
-              d="m9.55 18l-5.7-5.7l1.425-1.425L9.55 15.15l9.175-9.175L20.15 7.4z"
-            />
-          </svg>
-        </slot>
+        <slot part="icon-checked" name="icon-checked">${checkmark}</slot>
       </span>
       <slot part="label"></slot>
     `;

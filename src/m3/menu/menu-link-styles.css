@@ -1,0 +1,14 @@
+[part='anchor'] {
+  border-radius: inherit;
+  color: inherit;
+  cursor: default;
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  outline: 0;
+  text-decoration: none;
+}
+
+:host(:state(disabled)) [part='anchor'] {
+  pointer-events: none;
+}

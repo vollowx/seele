@@ -10,22 +10,28 @@
   user-select: none;
 }
 
-:host(:not([hidden],:state(selected)):first-of-type) {
+:host(:not([hidden], :state(selected), :state(checked)):first-of-type) {
   border-radius: 12px 12px 4px 4px;
 }
 
-:host(:not([hidden],:state(selected)):last-of-type) {
+:host(:not([hidden], :state(selected), :state(checked)):last-of-type) {
   border-radius: 4px 4px 12px 12px;
 }
 
-:host(:state(selected)) {
-  --md-item-supporting-text-color: var(--md-sys-color-on-tertiary-container);
-  background-color: var(--_selected-item-background, var(--md-sys-color-tertiary-container));
+:host(:is(:state(selected), :state(checked))) {
+  --md-item-supporting-text-color: var(
+    --_selected-item-color,
+    var(--md-sys-color-on-tertiary-container)
+  );
+  background-color: var(
+    --_selected-item-background,
+    var(--md-sys-color-tertiary-container)
+  );
   border-radius: 12px;
   color: var(--_selected-item-color, var(--md-sys-color-on-tertiary-container));
 }
 
-:host(:disabled) {
+:host(:is(:disabled, :state(disabled))) {
   cursor: default;
   opacity: 0.3;
   pointer-events: none;
@@ -63,7 +69,7 @@ md-ripple::before {
   width: 20px;
 }
 
-:host(:state(selected)) .checkmark-container {
+:host(:is(:state(selected), :state(checked))) .checkmark-container {
   opacity: 1;
   width: 20px;
   margin-inline-end: 0;
@@ -89,8 +95,11 @@ md-ripple::before {
     background: Highlight;
     color: HighlightText;
   }
-  :host(:state(selected)) {
+  :host(:is(:state(selected), :state(checked))) {
     background: Highlight;
     color: HighlightText;
+  }
+  :host(:is(:disabled, :state(disabled))) {
+    color: GrayText;
   }
 }

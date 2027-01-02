@@ -12,7 +12,8 @@ import {
 } from './controllers/list-controller.js';
 import { RovingListController } from './controllers/roving-list-controller.js';
 
-import type { MenuItem } from './menuitem.js';
+import { activateMenuItem, type MenuItem } from './menuitem.js';
+import { MenuGroup } from './menugroup.js';
 
 // Same as Windows menu delay
 const MENU_SHOW_DELAY = 400;
@@ -44,7 +45,19 @@ export class Menu extends InternalsAttached(LitElement) {
   @property({ type: Boolean, reflect: true })
   bare = false;
 
-  @queryAssignedElements({ flatten: true }) slotItems!: Array<MenuItem>;
+  @queryAssignedElements({ flatten: true })
+  private _slotItems!: Array<HTMLElement>;
+  get $allItems(): Array<MenuItem> {
+    const result: Array<MenuItem> = [];
+    for (const el of this._slotItems ?? []) {
+      if (el.getAttribute('seele-base') === 'menuitem') {
+        result.push(el as MenuItem);
+      } else if (el instanceof MenuGroup) {
+        result.push(...el.$allItems);
+      }
+    }
+    return result;
+  }
   get $items() {
     return this.listController.items;
   }
@@ -96,12 +109,13 @@ export class Menu extends InternalsAttached(LitElement) {
       this.addEventListener('pointerover', this.#handlePointerOver.bind(this));
       this.addEventListener('pointerout', this.#handlePointerOut.bind(this));
       this.addEventListener('pointerdown', this.#handlePointerDown.bind(this));
+      this.addEventListener('menu-group-slotchange', this.#handleSlotChange);
       setupPointerActivation(
         this,
         (event) => this.#getItemFromEvent(event),
-        (item, index) => {
+        (item, index, event) => {
           this.clearHoverTimers();
-          this.#activateOrOpen(item, index);
+          this.#activateOrOpen(item, index, event);
         },
         (item, event) => !(event.pointerType === 'mouse' && item.hasSubmenu)
       );
@@ -115,14 +129,11 @@ export class Menu extends InternalsAttached(LitElement) {
 
   readonly listController = new RovingListController<MenuItem>(this, {
     getItems: () =>
-      (this.slotItems ?? []).filter(
-        (item): item is MenuItem =>
-          item.getAttribute('seele-base') === 'menuitem' &&
-          !item.hasAttribute('disabled') &&
-          !item.hidden
+      this.$allItems.filter(
+        (item) => !item.hasAttribute('disabled') && !item.hidden
       ),
     wrap: true,
-    observeAttributes: () => this.slotItems ?? [],
+    observeAttributes: () => this.$allItems,
     onFocus: (item: MenuItem, index: number) => {
       if (focusVisible) item.scrollIntoView({ block: 'nearest' });
       this.dispatchEvent(
@@ -138,9 +149,10 @@ export class Menu extends InternalsAttached(LitElement) {
 
   #handleSlotChange = () => {
     this.listController.handleSlotchange();
-    const undefinedItems = (this.slotItems ?? []).filter((el) =>
-      el.matches(':not(:defined)')
-    );
+    const undefinedItems = [
+      ...(this._slotItems ?? []),
+      ...this.$allItems,
+    ].filter((el) => el.matches(':not(:defined)'));
     if (undefinedItems.length) {
       whenReady(...undefinedItems).then(() => {
         if (this.isConnected) this.listController.requestFocusRevalidation();
@@ -164,7 +176,7 @@ export class Menu extends InternalsAttached(LitElement) {
 
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault();
-      this.#activateOrOpen(items[currentIndex], currentIndex);
+      this.#activateOrOpen(items[currentIndex], currentIndex, event);
     } else if (getDirectionStep(event.key, 'horizontal', this) === 1) {
       event.preventDefault();
       items[currentIndex].openSubmenu();
@@ -191,10 +203,11 @@ export class Menu extends InternalsAttached(LitElement) {
       return;
     }
     if (event.pointerType !== 'mouse') return;
+    const allItems = this.$allItems;
     const item = this.#findSlottedItem(event);
     if (!item || item.hidden) {
       if (
-        this.slotItems.some(
+        allItems.some(
           (entry) =>
             entry.$submenu?.open &&
             event.composedPath().includes(entry.$submenu)
@@ -209,7 +222,7 @@ export class Menu extends InternalsAttached(LitElement) {
     this.#hoverItem = item;
     setFocusVisible(false);
 
-    const openSubmenus = this.slotItems
+    const openSubmenus = allItems
       .filter((entry) => entry !== item && entry.$submenu?.open)
       .map((entry) => entry.$submenu!);
     const root = this.getRootNode();
@@ -288,17 +301,35 @@ export class Menu extends InternalsAttached(LitElement) {
     const hit = this.#getItemFromEvent(event);
     if (!hit?.item.hasSubmenu) return;
     this.clearHoverTimers();
-    for (const entry of this.slotItems) {
+    for (const entry of this.$allItems) {
       if (entry !== hit.item) entry.$submenu?.hide();
     }
     hit.item.openSubmenu(false);
+  }
+
+  closeSubmenus() {
+    this.clearHoverTimers();
+    for (const item of this.$allItems) {
+      item.$submenu?.hide();
+    }
+  }
+
+  #ownsItem(item: MenuItem): boolean {
+    const slotItems = this._slotItems ?? [];
+    if (slotItems.includes(item)) return true;
+    const group = item.closest('[seele-base=menugroup]');
+    return (
+      group instanceof MenuGroup &&
+      slotItems.includes(group) &&
+      group.$allItems.includes(item)
+    );
   }
 
   #findSlottedItem(event: Event): MenuItem | null {
     const item = (event.target as HTMLElement).closest<MenuItem>(
       '[seele-base=menuitem]'
     );
-    return item && this.slotItems.includes(item) ? item : null;
+    return item && this.#ownsItem(item) ? item : null;
   }
 
   #getItemFromEvent(event: Event) {
@@ -311,14 +342,22 @@ export class Menu extends InternalsAttached(LitElement) {
 
   // Submenu items open their submenu instead of activating, for every
   // trigger (Enter, Space, ArrowRight, mouse click).
-  #activateOrOpen(item: MenuItem, index: number) {
+  #activateOrOpen(item: MenuItem, index: number, event: Event) {
     if (item.hasSubmenu) {
       item.openSubmenu();
       return;
     }
+    const deferHide = item[activateMenuItem](event);
     item.blur();
     this.#dispatchAction({ item, index });
-    if (!this.keepOpenAction) this.#dispatchHide();
+    if (!this.keepOpenAction) {
+      if (deferHide) {
+        // Let native `<a>` click complete before hiding the popover.
+        setTimeout(() => this.#dispatchHide(), 0);
+      } else {
+        this.#dispatchHide();
+      }
+    }
   }
 
   #dispatchAction(detail: MenuEventDetail) {

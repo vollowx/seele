@@ -103,10 +103,7 @@ export class MenuList extends Popup {
   }
 
   #closeSubmenus() {
-    this.$menu?.clearHoverTimers();
-    for (const item of this.$menu?.slotItems ?? []) {
-      item.$submenu?.hide();
-    }
+    this.$menu?.closeSubmenus();
   }
 
   override _focusFirstInteractiveElement() {
