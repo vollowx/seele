@@ -1,8 +1,4 @@
 :host {
-  --md-item-horizontal-gap: 12px;
-  /* FIXME: Temporary fix to implement the different gaps for menu items and
-     list items, should remove Item and implement the slots separately.
-     defined in item-styles.css */
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -19,5 +15,5 @@
 
 :host([color='segmented']) ::slotted(md-list-item) {
   /* TODO: This is not correctly defined in the guideline, but this looks fine */
-  --_background: var(--md-sys-color-surface-container);
+  background-color: var(--md-sys-color-surface-container);
 }

@@ -1,0 +1,100 @@
+:host {
+  --md-focus-ring-shape: 12px;
+  --md-focus-ring-inward-offset: -3px;
+  border-radius: var(--_item-border-radius, 4px);
+  display: flex;
+  outline: 0;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+:host(:not([hidden], :state(selected), :state(checked)):first-of-type) {
+  border-radius: var(--_item-border-radius, 12px 12px 4px 4px);
+}
+
+:host(:not([hidden], :state(selected), :state(checked)):last-of-type) {
+  border-radius: var(--_item-border-radius, 4px 4px 12px 12px);
+}
+
+:host(:is(:state(selected), :state(checked))) {
+  background-color: var(
+    --_selected-item-background,
+    var(--md-sys-color-tertiary-container)
+  );
+  color: var(--_selected-item-color, var(--md-sys-color-on-tertiary-container));
+  --md-item-supporting-text-color: currentColor;
+  border-radius: 12px;
+}
+
+:host(:state(disabled)) {
+  cursor: default;
+  opacity: 0.3;
+  pointer-events: none;
+}
+
+md-item,
+md-item div[slot='container'] {
+  border-radius: inherit;
+}
+
+md-ripple::before {
+  transition: none;
+}
+
+.checkmark-container {
+  display: flex;
+  flex: none;
+  height: 20px;
+  margin-inline-end: calc(-1 * var(--md-item-horizontal-gap, 8px));
+  opacity: 0;
+  overflow: hidden;
+  width: 0;
+  transition:
+    opacity var(--md-sys-motion-effects-fast-duration, 150ms)
+      var(--md-sys-motion-effects-fast, ease),
+    width var(--md-sys-motion-effects-fast-duration, 150ms)
+      var(--md-sys-motion-effects-fast, ease),
+    margin-inline-end var(--md-sys-motion-effects-fast-duration, 150ms)
+      var(--md-sys-motion-effects-fast, ease);
+}
+
+.checkmark-container .checkmark {
+  flex: none;
+  height: 20px;
+  width: 20px;
+}
+
+:host(:is(:state(selected), :state(checked))) .checkmark-container {
+  opacity: 1;
+  width: 20px;
+  margin-inline-end: 0;
+}
+
+@media (prefers-reduced-motion) {
+  .checkmark-container {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  :host {
+    --_selected-item-background: Highlight;
+    --_selected-item-color: HighlightText;
+    --md-item-supporting-text-color: currentColor;
+    background-color: ButtonFace;
+    color: ButtonText;
+    forced-color-adjust: none;
+  }
+
+  :host(:not(:state(disabled)):hover) {
+    background-color: Highlight;
+    color: HighlightText;
+  }
+
+  :host(:state(disabled)) {
+    background-color: Canvas;
+    color: GrayText;
+    opacity: 1;
+  }
+}

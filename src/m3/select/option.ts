@@ -1,33 +1,22 @@
-import { html } from 'lit';
+import { PropertyValues } from 'lit';
 import { customElement } from 'lit/decorators.js';
 
 import { Option } from '../../base/option.js';
-import { M3ListItemLookalike } from '../list/list-item.js';
+import { M3ItemHostMixin, renderM3Item } from '../item/item-host.js';
+import { listItemCheckmark } from '../styles/templates.js';
 
 /**
  * @tag md-option
  *
- * @slot - contents in md-menu-item
+ * @slot - contents in md-item
  */
 @customElement('md-option')
-export class M3Option extends M3ListItemLookalike(Option) {
+export class M3Option extends M3ItemHostMixin(Option) {
   override render() {
-    return this.renderM3ListItem({
-      start: html`
-        <span class="checkmark-container" aria-hidden="true">
-          <svg class="checkmark" viewBox="0 0 24 24">
-            <path d="M0 0h24v24H0z" fill="none" />
-            <path
-              fill="currentColor"
-              d="m9.55 18l-5.7-5.7l1.425-1.425L9.55 15.15l9.175-9.175L20.15 7.4z"
-            />
-          </svg>
-        </span>
-      `,
-    });
+    return renderM3Item({ start: listItemCheckmark });
   }
 
-  protected override updated(changed: Map<string, any>) {
+  protected override updated(changed: PropertyValues<this>) {
     super.updated(changed);
     if (changed.has('focused')) {
       if (this.focused) {

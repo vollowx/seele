@@ -17,7 +17,6 @@ export class M3Autocomplete extends Autocomplete {
         part="popup"
         role="presentation"
         no-focus-control
-        quick
         .open=${this.open}
         @toggle=${(e: ToggleEvent) => (this.open = e.newState === 'open')}
       >

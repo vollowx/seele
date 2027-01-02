@@ -2,7 +2,12 @@
 title: Menu component - seele/m3
 components:
   - m3/menu/menu-list
+  - m3/menu/menu-group
+  - m3/menu/submenu
   - m3/menu/menu-item
+  - m3/menu/menu-link
+  - m3/menu/menu-checkbox
+  - m3/menu/menu-radio
 ---
 
 # Menu
@@ -12,7 +17,12 @@ components:
 ```typescript
 import '@vollowx/seele/m3/divider/divider.js';
 import '@vollowx/seele/m3/menu/menu-list.js';
+import '@vollowx/seele/m3/menu/menu-group.js';
+import '@vollowx/seele/m3/menu/submenu.js';
 import '@vollowx/seele/m3/menu/menu-item.js';
+import '@vollowx/seele/m3/menu/menu-link.js';
+import '@vollowx/seele/m3/menu/menu-checkbox.js';
+import '@vollowx/seele/m3/menu/menu-radio.js';
 ```
 
 <!-- @show -->
@@ -31,16 +41,21 @@ import '@vollowx/seele/m3/menu/menu-item.js';
     <iconify-icon slot="end" icon="material-symbols:window"></iconify-icon>
   </md-menu-item>
   <md-divider inset></md-divider>
-  <md-menu-item>
-    Open File...
-    <iconify-icon slot="end" icon="material-symbols:arrow-right"></iconify-icon>
+  <md-submenu>
+    <md-menu-item>
+      Open File...
+      <iconify-icon
+        slot="end"
+        icon="material-symbols:arrow-right"
+      ></iconify-icon>
+    </md-menu-item>
     <md-menu-list slot="submenu">
       <md-menu-item>10-Menu.md</md-menu-item>
       <md-menu-item>dialog.ts</md-menu-item>
       <md-menu-item>menulist.ts</md-menu-item>
       <md-menu-item>README.md</md-menu-item>
     </md-menu-list>
-  </md-menu-item>
+  </md-submenu>
   <md-menu-item>Open Folder...</md-menu-item>
   <md-divider inset></md-divider>
   <md-menu-item>Save</md-menu-item>
@@ -52,11 +67,7 @@ You can have more precise control on the menu element by not using
 `md-menu-list`, like this:
 
 ```html
-<md-button
-  id="anotherButton"
-  aria-haspopup="menu"
-  aria-controls="anotherMenu"
->
+<md-button id="anotherButton" aria-haspopup="menu" aria-controls="anotherMenu">
   Settings
 </md-button>
 <md-popup for="anotherButton" role="application" aria-roledescription="Menu">
@@ -81,6 +92,31 @@ webpage.
 
 Note that only expressive menus are provided, the baseline ones are not.
 
+<!-- @show -->
+
+```html
+<md-button id="viewMenuButton">View</md-button>
+<md-menu-list for="viewMenuButton">
+  <md-menu-checkbox checked>Word wrap</md-menu-checkbox>
+  <md-menu-checkbox>Minimap</md-menu-checkbox>
+  <md-divider inset></md-divider>
+  <md-menu-group label="Sort by">
+    <md-menu-radio checked>Name</md-menu-radio>
+    <md-menu-radio>Date modified</md-menu-radio>
+    <md-menu-radio>Size</md-menu-radio>
+  </md-menu-group>
+  <md-divider inset></md-divider>
+  <md-menu-link
+    href="https://m3.material.io/components/menus/overview"
+    target="_blank"
+    rel="noopener"
+  >
+    Documentation
+    <iconify-icon slot="end" icon="material-symbols:open-in-new"></iconify-icon>
+  </md-menu-link>
+</md-menu-list>
+```
+
 ## `M3MenuList`
 
 - Inherits [`MenuList`](../10-Base/10-MenuList.md)
@@ -90,14 +126,14 @@ this for standalone menus anchored to a button or other control.
 
 ### CSS Custom Properties
 
-| name | description |
-| --- | --- |
-| `--md-popup-animation` | `scale` or `fade`; defaults to `scale` for menus and `fade` for submenus |
+| name                   | description                                                                       |
+| ---------------------- | --------------------------------------------------------------------------------- |
+| `--md-popup-animation` | `scale`, `fade`, or `none`; defaults to `scale` for menus and `fade` for submenus |
 
 ### Properties
 
 | name      | description       |
-| ---       | ---               |
+| --------- | ----------------- |
 | `vibrant` | Reflected boolean |
 | `$menu`   |                   |
 
@@ -107,9 +143,32 @@ A menu without popup or positioning, used inside `M3MenuList`.
 
 - Inherits [`Menu`](../10-Base/10-Menu.md)
 
+## `M3MenuGroup`
+
+- Inherits [`MenuGroup`](../10-Base/10-MenuGroup.md)
+
+## `M3Submenu`
+
+- Inherits [`Submenu`](../10-Base/10-Submenu.md)
+
 ## `M3MenuItem`
 
 - Inherits [`MenuItem`](../10-Base/10-MenuItem.md)
-- Mixes `M3ListItemLookalike`
+- Mixes `M3ItemHostMixin`
+
+## `M3MenuLink`
+
+- Inherits [`MenuItemAnchor`](../10-Base/10-MenuItem.md#menuitemanchor)
+- Mixes `M3ItemHostMixin`
+
+## `M3MenuCheckbox`
+
+- Inherits [`MenuItemCheckbox`](../10-Base/10-MenuItem.md#menuitemcheckbox)
+- Mixes `M3ItemHostMixin`
+
+## `M3MenuRadio`
+
+- Inherits [`MenuItemRadio`](../10-Base/10-MenuItem.md#menuitemradio)
+- Mixes `M3ItemHostMixin`
 
 [overview]: https://m3.material.io/components/menus/overview

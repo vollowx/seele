@@ -27,13 +27,12 @@ import '@vollowx/seele/m3/popup/popup.js';
 
 ### CSS Custom Properties
 
-| name | description |
-| --- | --- |
-| `--md-popup-animation` | `scale` or `fade`; defaults to `scale` |
+| name                   | description                                     |
+| ---------------------- | ----------------------------------------------- |
+| `--md-popup-animation` | `scale`, `fade`, or `none`; defaults to `scale` |
 
 ### Properties
 
-| name      | description                                                |
-| ---       | ---                                                        |
-| `quick`   | Reflected boolean; disables showing and hiding transitions |
-| `vibrant` | Reflected boolean                                          |
+| name      | description       |
+| --------- | ----------------- |
+| `vibrant` | Reflected boolean |

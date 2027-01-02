@@ -36,22 +36,26 @@
       <md-divider inset></md-divider>
       <md-menu-item id="item-open-file">Open File...</md-menu-item>
       <md-menu-item id="item-open-folder">Open Folder...</md-menu-item>
-      <md-menu-item id="item-open-recent">
-        Open Recent
-        <md-icon slot="end" aria-hidden="true">chevron_right</md-icon>
+      <md-submenu>
+        <md-menu-item id="item-open-recent">
+          Open Recent
+          <md-icon slot="end" aria-hidden="true">chevron_right</md-icon>
+        </md-menu-item>
         <md-menu-list slot="submenu">
           <md-menu-item>file-1.txt</md-menu-item>
           <md-menu-item>file-2.txt</md-menu-item>
-          <md-menu-item>
-            file-3.txt
-            <md-icon slot="end" aria-hidden="true">chevron_right</md-icon>
+          <md-submenu>
+            <md-menu-item>
+              file-3.txt
+              <md-icon slot="end" aria-hidden="true">chevron_right</md-icon>
+            </md-menu-item>
             <md-menu-list slot="submenu">
               <md-menu-item>nested-a.txt</md-menu-item>
               <md-menu-item>nested-b.txt</md-menu-item>
             </md-menu-list>
-          </md-menu-item>
+          </md-submenu>
         </md-menu-list>
-      </md-menu-item>
+      </md-submenu>
       <md-divider inset></md-divider>
       <md-menu-item id="item-save">Save</md-menu-item>
       <md-menu-item id="item-save-as">Save As...</md-menu-item>
@@ -80,6 +84,62 @@
       <md-menu-item disabled>Menu Item 4</md-menu-item>
     </md-menu-list>
 
+    <md-button id="bn4">Links, checkboxes &amp; radios</md-button>
+    <md-menu-list id="menu4" for="bn4" style="min-width: 250px">
+      <md-menu-link
+        href="https://m3.material.io/components/menus/overview"
+        target="_blank"
+        rel="noopener"
+      >
+        Material 3 Menus
+        <iconify-icon
+          slot="end"
+          icon="material-symbols:open-in-new"
+        ></iconify-icon>
+      </md-menu-link>
+      <md-menu-link href="#disabled" disabled> Disabled link </md-menu-link>
+      <md-menu-item>Menu Item 1</md-menu-item>
+      <md-divider inset></md-divider>
+      <md-menu-checkbox value="word-wrap" checked>Word wrap</md-menu-checkbox>
+      <md-menu-checkbox value="minimap">Minimap</md-menu-checkbox>
+      <md-menu-checkbox value="disabled-opt" disabled
+        >Disabled checkbox</md-menu-checkbox
+      >
+      <md-divider inset></md-divider>
+      <md-menu-group label="Sort by">
+        <md-menu-radio value="name">Sort by name</md-menu-radio>
+        <md-menu-radio value="date" checked>Sort by date</md-menu-radio>
+        <md-menu-radio value="size">Sort by size</md-menu-radio>
+      </md-menu-group>
+      <md-divider inset></md-divider>
+      <md-menu-group label="Order">
+        <md-menu-radio value="asc" checked>Ascending</md-menu-radio>
+        <md-menu-radio value="desc">Descending</md-menu-radio>
+      </md-menu-group>
+    </md-menu-list>
+
+    <script>
+      const menu4 = document.getElementById('menu4');
+      menu4.addEventListener('change', (event) => {
+        const target = event.target;
+        console.log(
+          'menu change',
+          target.tagName.toLowerCase(),
+          `value=${target.value}`,
+          `checked=${target.checked}`
+        );
+      });
+      menu4.addEventListener('action', (event) => {
+        const { item, index } = event.detail;
+        console.log(
+          'menu action',
+          index,
+          item.tagName,
+          item.value ?? item.href
+        );
+      });
+    </script>
+
     <h2>select</h2>
 
     <label for="native-select">Native select:</label>
@@ -93,11 +153,6 @@
       <option value="elderberry">Elderberry</option>
     </select>
 
-    <label style="display: block"
-      >event:
-      <input type="text" readonly id="native-select-fires" />
-    </label>
-
     <label for="demo-select">Custom select:</label>
 
     <md-filled-select id="demo-select" label="Choose a fruit">
@@ -108,11 +163,6 @@
       <md-option value="peach" disabled>Peach</md-option>
       <md-option value="elderberry">Elderberry</md-option>
     </md-filled-select>
-
-    <label style="display: block"
-      >event:
-      <input type="text" readonly id="demo-select-fires" />
-    </label>
 
     <br />
 
@@ -179,22 +229,19 @@
 
     <script>
       const nativeSelect = document.getElementById('native-select');
-      const nativeSelectFires = document.getElementById('native-select-fires');
       nativeSelect.addEventListener('change', (event) => {
-        nativeSelectFires.value = `change: value=${event.target.value}`;
+        console.log('native-select change', `value=${event.target.value}`);
       });
       nativeSelect.addEventListener('input', (event) => {
-        nativeSelectFires.value = `input: value=${event.target.value}`;
+        console.log('native-select input', `value=${event.target.value}`);
       });
 
       const demoSelect = document.getElementById('demo-select');
-      const demoSelectFires = document.getElementById('demo-select-fires');
-
       demoSelect.addEventListener('change', (event) => {
-        demoSelectFires.value = `change: value=${event.target.value}`;
+        console.log('demo-select change', `value=${event.target.value}`);
       });
       demoSelect.addEventListener('input', (event) => {
-        demoSelectFires.value = `input: value=${event.target.value}`;
+        console.log('demo-select input', `value=${event.target.value}`);
       });
     </script>
 

@@ -36,7 +36,7 @@ This roadmap outlines the current and future goals for seele.
 | FAB                                | Done          | Done  |
 | FAB menu                           | -             | -     |
 | Icon button                        | Done          | Done  |
-| Badge                              | Done          | WIP   |
+| Badge                              | Done          | Done  |
 | Bottom sheet                       | -             | -     |
 | Card                               | -             | -     |
 | Checkbox                           | Done          | Done  |
@@ -47,8 +47,8 @@ This roadmap outlines the current and future goals for seele.
 | Icon                               | -             | -     |
 | List & list item                   | Done          | WIP   |
 | Menu & menu item                   | WIP           | WIP   |
-| Navigation bar                     | -             | -     |
-| Navigation rail                    | WIP           | WIP   |
+| Navigation bar                     | Done          | Done  |
+| Navigation rail                    | Done          | Done  |
 | Loading indicator                  | Done          | Done  |
 | Progress indicator (circular)      | Done          | Done  |
 | Progress indicator (linear)        | Done          | Done  |
@@ -66,7 +66,7 @@ This roadmap outlines the current and future goals for seele.
 | Tabs                               | Done          | Done  |
 | Text field                         | Done          | Done  |
 | Toolbar                            | Done          | Done  |
-| Tooltip                            | WIP           | WIP   |
+| Tooltip                            | Done          | Done  |
 | Tooltip (rich)                     | -             | -     |
 
 ## Windows 98 (`win98`)

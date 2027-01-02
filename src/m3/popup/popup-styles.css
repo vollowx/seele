@@ -19,8 +19,8 @@
     overlay var(--md-sys-motion-effects-fast-duration) allow-discrete;
 }
 
-:host([quick]),
-:host([quick]) slot {
+:host(:state(--no-animation)),
+:host(:state(--no-animation)) slot {
   transition: none !important;
 }
 
@@ -101,5 +101,11 @@ slot {
         opacity: 0;
       }
     }
+  }
+}
+
+@media (forced-colors: active) {
+  :host {
+    border: 1px solid CanvasText;
   }
 }

@@ -9,6 +9,7 @@ import {
   ListController,
   createTypeahead,
   handleKeydownPagedNavigation,
+  typeaheadLabel,
   setupPointerActivation,
 } from './controllers/list-controller.js';
 
@@ -171,7 +172,7 @@ export class ListBox extends SelectAPIMixin(FormAssociated(List)) {
       }
     },
   });
-  readonly #typeahead = createTypeahead(this.listController);
+  readonly #typeahead = createTypeahead(this.listController, typeaheadLabel);
 
   #isItem(item: HTMLElement): item is Option {
     return item.getAttribute('seele-base') === this._itemRole;

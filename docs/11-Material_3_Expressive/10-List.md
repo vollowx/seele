@@ -34,13 +34,13 @@ import '@vollowx/seele/m3/list/list.js';
 ### Slots
 
 | name | description |
-| ---  | ---         |
+| ---- | ----------- |
 |      | List items  |
 
 ### Properties
 
-| name  | description |
-| ---   | ---         |
+| name    | description      |
+| ------- | ---------------- |
 | `color` | Reflected string |
 
 ## `M3ListItem`
@@ -50,7 +50,7 @@ import '@vollowx/seele/m3/list/list.js';
 ### Slots
 
 | name                       | description     |
-| ---                        | ---             |
+| -------------------------- | --------------- |
 |                            | Primary content |
 | `start`                    |                 |
 | `overline`                 |                 |
@@ -58,12 +58,5 @@ import '@vollowx/seele/m3/list/list.js';
 | `supporting-text`          |                 |
 | `trailing-supporting-text` |                 |
 | `end`                      |                 |
-
-### Properties
-
-| name         | description                  |
-| ---          | ---                          |
-| `$ripple`    | `null` for static list items |
-| `$focusRing` | `null` for static list items |
 
 [overview]: https://m3.material.io/components/lists/overview

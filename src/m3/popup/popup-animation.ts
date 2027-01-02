@@ -11,5 +11,6 @@ export function handleAnimationChange(
       .trim();
     const fade = animation === 'fade' || (!animation && !!fadeByDefault?.());
     popup[toggleState]('--fade-animation', fade);
+    popup[toggleState]('--no-animation', animation === 'none');
   });
 }

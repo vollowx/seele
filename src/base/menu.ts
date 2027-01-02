@@ -8,11 +8,18 @@ import { internals, InternalsAttached } from './mixins/internals-attached.js';
 import {
   createTypeahead,
   handleKeydownPagedNavigation,
+  typeaheadLabel,
   setupPointerActivation,
 } from './controllers/list-controller.js';
 import { RovingListController } from './controllers/roving-list-controller.js';
 
-import type { MenuItem } from './menuitem.js';
+import {
+  activateMenuItem,
+  collectMenuItems,
+  type MenuItem,
+} from './menuitem.js';
+import { getSubmenuGroup, type Submenu } from './submenu.js';
+import type { MenuList } from './menulist.js';
 
 // Same as Windows menu delay
 const MENU_SHOW_DELAY = 400;
@@ -44,13 +51,19 @@ export class Menu extends InternalsAttached(LitElement) {
   @property({ type: Boolean, reflect: true })
   bare = false;
 
-  @queryAssignedElements({ flatten: true }) slotItems!: Array<MenuItem>;
+  $menuList: MenuList | null = null;
+
+  @queryAssignedElements({ flatten: true })
+  private _slotItems!: Array<HTMLElement>;
+  get $allItems(): Array<MenuItem> {
+    return collectMenuItems(this._slotItems);
+  }
   get $items() {
     return this.listController.items;
   }
 
   get currentIndex() {
-    return this.listController?.currentIndex;
+    return this.listController.currentIndex;
   }
   focusFirstItem() {
     if (!this.bare) this.listController.focusFirstItem();
@@ -65,7 +78,7 @@ export class Menu extends InternalsAttached(LitElement) {
   override render() {
     return html`<slot
       part="items"
-      @slotchange=${this.#handleSlotChange}
+      @slotchange=${this.#handleSlotchange}
     ></slot>`;
   }
 
@@ -76,13 +89,11 @@ export class Menu extends InternalsAttached(LitElement) {
       if (this.bare) {
         this.clearHoverTimers();
       } else {
-        const root = this.getRootNode();
-        const active =
-          root instanceof Document || root instanceof ShadowRoot
-            ? root.activeElement
-            : null;
-        const item = this.$items.find((entry) => entry === active);
-        if (item) this.listController.setFocusedItem(item);
+        const active = (this.getRootNode() as Document | ShadowRoot)
+          .activeElement;
+        if (active && this.$items.includes(active as MenuItem)) {
+          this.listController.setFocusedItem(active as MenuItem);
+        }
         this.listController.requestFocusRevalidation();
       }
     }
@@ -93,17 +104,19 @@ export class Menu extends InternalsAttached(LitElement) {
     this[internals].role = 'menu';
     if (!isServer) {
       this.addEventListener('keydown', this.handleKeydown.bind(this));
-      this.addEventListener('pointerover', this.#handlePointerOver.bind(this));
-      this.addEventListener('pointerout', this.#handlePointerOut.bind(this));
-      this.addEventListener('pointerdown', this.#handlePointerDown.bind(this));
+      this.addEventListener('pointerover', this.#handlePointerover.bind(this));
+      this.addEventListener('pointerout', this.#handlePointerout.bind(this));
+      this.addEventListener('pointerdown', this.#handlePointerdown.bind(this));
+      this.addEventListener('menu-items-change', this.#handleSlotchange);
       setupPointerActivation(
         this,
         (event) => this.#getItemFromEvent(event),
-        (item, index) => {
+        (item, index, event) => {
           this.clearHoverTimers();
-          this.#activateOrOpen(item, index);
+          this.#activateOrOpen(item, index, event);
         },
-        (item, event) => !(event.pointerType === 'mouse' && item.hasSubmenu)
+        (item, event) =>
+          !(event.pointerType === 'mouse' && getSubmenuGroup(item)?.$submenu)
       );
     }
   }
@@ -115,14 +128,11 @@ export class Menu extends InternalsAttached(LitElement) {
 
   readonly listController = new RovingListController<MenuItem>(this, {
     getItems: () =>
-      (this.slotItems ?? []).filter(
-        (item): item is MenuItem =>
-          item.getAttribute('seele-base') === 'menuitem' &&
-          !item.hasAttribute('disabled') &&
-          !item.hidden
+      this.$allItems.filter(
+        (item) => !item.hasAttribute('disabled') && !item.hidden
       ),
     wrap: true,
-    observeAttributes: () => this.slotItems ?? [],
+    observeAttributes: () => this.$allItems,
     onFocus: (item: MenuItem, index: number) => {
       if (focusVisible) item.scrollIntoView({ block: 'nearest' });
       this.dispatchEvent(
@@ -134,13 +144,14 @@ export class Menu extends InternalsAttached(LitElement) {
       );
     },
   });
-  readonly #typeahead = createTypeahead(this.listController);
+  readonly #typeahead = createTypeahead(this.listController, typeaheadLabel);
 
-  #handleSlotChange = () => {
+  #handleSlotchange = () => {
     this.listController.handleSlotchange();
-    const undefinedItems = (this.slotItems ?? []).filter((el) =>
-      el.matches(':not(:defined)')
-    );
+    const undefinedItems = [
+      ...(this._slotItems ?? []),
+      ...this.$allItems,
+    ].filter((el) => el.matches(':not(:defined)'));
     if (undefinedItems.length) {
       whenReady(...undefinedItems).then(() => {
         if (this.isConnected) this.listController.requestFocusRevalidation();
@@ -164,10 +175,10 @@ export class Menu extends InternalsAttached(LitElement) {
 
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault();
-      this.#activateOrOpen(items[currentIndex], currentIndex);
+      this.#activateOrOpen(items[currentIndex], currentIndex, event);
     } else if (getDirectionStep(event.key, 'horizontal', this) === 1) {
       event.preventDefault();
-      items[currentIndex].openSubmenu();
+      getSubmenuGroup(items[currentIndex])?.open();
     }
   }
 
@@ -180,7 +191,7 @@ export class Menu extends InternalsAttached(LitElement) {
     this.#hoverItem = null;
   }
 
-  #handlePointerOver(event: PointerEvent) {
+  #handlePointerover(event: PointerEvent) {
     if (this.bare) return;
     if (event.pointerType === 'pen') {
       const hit = this.#getItemFromEvent(event);
@@ -191,140 +202,159 @@ export class Menu extends InternalsAttached(LitElement) {
       return;
     }
     if (event.pointerType !== 'mouse') return;
-    const item = this.#findSlottedItem(event);
-    if (!item || item.hidden) {
+    const allItems = this.$allItems;
+    const hit = this.#getItemFromEvent(event);
+    if (!hit) {
+      const target = event.target as Node | null;
       if (
-        this.slotItems.some(
-          (entry) =>
-            entry.$submenu?.open &&
-            event.composedPath().includes(entry.$submenu)
-        )
+        allItems.some((entry) => {
+          const submenu = getSubmenuGroup(entry);
+          return submenu?.isOpen && submenu.contains(target);
+        })
       ) {
         this.clearHoverTimers();
       }
       return;
     }
+    const item = hit.item;
     if (this.#hoverItem === item) return;
     this.clearHoverTimers();
     this.#hoverItem = item;
     setFocusVisible(false);
 
-    const openSubmenus = this.slotItems
-      .filter((entry) => entry !== item && entry.$submenu?.open)
-      .map((entry) => entry.$submenu!);
+    const itemSubmenu = getSubmenuGroup(item);
+    const openSubmenus: Array<Submenu> = [];
+    for (const entry of allItems) {
+      const submenu = getSubmenuGroup(entry);
+      if (submenu && submenu !== itemSubmenu && submenu.isOpen) {
+        openSubmenus.push(submenu);
+      }
+    }
+
     const root = this.getRootNode();
-    const active = root instanceof ShadowRoot ? root.host.getRootNode() : root;
+    const activeRoot =
+      root instanceof ShadowRoot ? root.host.getRootNode() : root;
+    const active = (activeRoot as Document | ShadowRoot).activeElement ?? null;
 
     if (
       openSubmenus.length === 0 &&
       !item.disabled &&
-      !item.$submenu?.contains(
-        active instanceof Document || active instanceof ShadowRoot
-          ? active.activeElement
-          : null
-      )
+      !itemSubmenu?.contains(active)
     ) {
       this.listController.focusItem(item);
     }
 
     if (
       openSubmenus.length ||
-      (item.hasSubmenu && !item.disabled && !item.$submenu?.open)
+      (itemSubmenu?.$submenu && !item.disabled && !itemSubmenu.isOpen)
     ) {
       this.#hoverTimer = window.setTimeout(async () => {
         this.#hoverTimer = null;
-        if (this.bare || !this.isConnected) return;
-        for (const submenu of openSubmenus) submenu.hide();
+        for (const submenu of openSubmenus) submenu.close();
         await Promise.all(
-          openSubmenus.map((submenu) => submenu.updateComplete)
+          openSubmenus.map((submenu) => submenu.$submenu!.updateComplete)
         );
-        if (this.#hoverItem !== item || !this.isConnected || this.bare) return;
+        if (this.#hoverItem !== item) return;
         if (!item.disabled) {
           this.listController.focusItem(item);
-          if (item.hasSubmenu) item.openSubmenu(false);
+          itemSubmenu?.open(false);
         }
       }, MENU_SHOW_DELAY);
     }
   }
 
-  #handlePointerOut(event: PointerEvent) {
+  #handlePointerout(event: PointerEvent) {
     if (this.bare || event.pointerType !== 'mouse') return;
     const next = event.relatedTarget as Node | null;
     if (this.#hoverItem && !this.#hoverItem.contains(next)) {
       this.clearHoverTimers();
     }
 
-    const shadowRoot = this.getRootNode();
-    let root: HTMLElement =
-      shadowRoot instanceof ShadowRoot &&
-      shadowRoot.host instanceof HTMLElement &&
-      shadowRoot.host.localName === 'md-menu-list'
-        ? shadowRoot.host
-        : this;
-    let parent = root.parentElement?.closest('md-menu-list');
-    while (parent) {
-      root = parent;
-      parent = root.parentElement?.closest('md-menu-list');
+    let rootList = this.$menuList;
+    while (rootList?.$parentMenuList) {
+      rootList = rootList.$parentMenuList;
     }
+    const root: HTMLElement = rootList ?? this;
     if (root.contains(next)) return;
 
-    const rootNode = root.getRootNode();
-    const active =
-      rootNode instanceof Document || rootNode instanceof ShadowRoot
-        ? rootNode.activeElement
-        : null;
-    if (!(active instanceof HTMLElement) || !root.contains(active)) return;
-    const menu = active.parentElement?.closest('md-menu-list')?.$menu ?? this;
-    const focused = menu.listController.focusedItem;
-    if (focused !== active) return;
-    menu.listController.clearFocus();
-    // menu.tabIndex = -1;
-    // menu.focus({ preventScroll: true });
+    const active = (root.getRootNode() as Document | ShadowRoot).activeElement;
+    if (active instanceof HTMLElement && root.contains(active)) {
+      this.#clearFocusedItem(rootList?.$menu ?? this, active);
+    }
   }
 
-  #handlePointerDown(event: PointerEvent) {
+  #clearFocusedItem(menu: Menu, active: HTMLElement): boolean {
+    if (menu.listController.focusedItem === active) {
+      menu.listController.clearFocus();
+      return true;
+    }
+    for (const item of menu.$allItems) {
+      const submenu = getSubmenuGroup(item);
+      if (submenu?.isOpen && submenu.$submenu?.$menu) {
+        if (this.#clearFocusedItem(submenu.$submenu.$menu, active)) {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  #handlePointerdown(event: PointerEvent) {
     if (this.bare || event.pointerType !== 'mouse' || event.button !== 0)
       return;
     const hit = this.#getItemFromEvent(event);
-    if (!hit?.item.hasSubmenu) return;
-    this.clearHoverTimers();
-    for (const entry of this.slotItems) {
-      if (entry !== hit.item) entry.$submenu?.hide();
-    }
-    hit.item.openSubmenu(false);
+    const submenu = hit && getSubmenuGroup(hit.item);
+    if (!submenu?.$submenu) return;
+    this.#closeSubmenus(submenu);
+    submenu.open(false);
   }
 
-  #findSlottedItem(event: Event): MenuItem | null {
-    const item = (event.target as HTMLElement).closest<MenuItem>(
-      '[seele-base=menuitem]'
-    );
-    return item && this.slotItems.includes(item) ? item : null;
+  closeSubmenus() {
+    this.#closeSubmenus();
+  }
+
+  #closeSubmenus(except?: Submenu) {
+    this.clearHoverTimers();
+    for (const item of this.$allItems) {
+      const submenu = getSubmenuGroup(item);
+      if (submenu && submenu !== except) submenu.close();
+    }
   }
 
   #getItemFromEvent(event: Event) {
-    const item = this.#findSlottedItem(event);
-    if (!item) return null;
-    const items = this.$items;
-    const index = items.indexOf(item);
+    const item = (event.target as Element | null)?.closest<MenuItem>(
+      '[seele-base=menuitem]'
+    );
+    if (!item || !this.$allItems.includes(item)) return null;
+    const index = this.$items.indexOf(item);
     return index >= 0 ? { item, index } : null;
   }
 
   // Submenu items open their submenu instead of activating, for every
   // trigger (Enter, Space, ArrowRight, mouse click).
-  #activateOrOpen(item: MenuItem, index: number) {
-    if (item.hasSubmenu) {
-      item.openSubmenu();
+  #activateOrOpen(item: MenuItem, index: number, event: Event) {
+    const submenu = getSubmenuGroup(item);
+    if (submenu?.$submenu) {
+      submenu.open();
       return;
     }
+    const deferHide = item[activateMenuItem](event);
     item.blur();
     this.#dispatchAction({ item, index });
-    if (!this.keepOpenAction) this.#dispatchHide();
+    if (!this.keepOpenAction) {
+      if (deferHide) {
+        // Let native `<a>` click complete before hiding the popover.
+        setTimeout(() => this.#dispatchHide(), 0);
+      } else {
+        this.#dispatchHide();
+      }
+    }
   }
 
   #dispatchAction(detail: MenuEventDetail) {
     this.dispatchEvent(
       new CustomEvent('action', {
-        detail: detail,
+        detail,
         bubbles: true,
         composed: true,
       })

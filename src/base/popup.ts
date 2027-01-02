@@ -111,7 +111,7 @@ export class Popup extends Attachable(InternalsAttached(LitElement)) {
       next.addEventListener('pointerdown', this.#handleTriggerPointerDown);
 
       const ariaNext = this.$ariaControl ? this.$ariaControl : next;
-      if (!next.ariaHasPopup) ariaNext.ariaHasPopup = 'true';
+      if (!ariaNext.ariaHasPopup) ariaNext.ariaHasPopup = 'true';
       ariaNext.ariaExpanded = String(this.open);
     }
   }

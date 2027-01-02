@@ -1,7 +1,8 @@
-:host(:state(submenu-open)) { 
-  --md-item-supporting-text-color: var(--_selected-item-color);
+:host(:state(submenu-open)) {
   background-color: var(--_selected-item-background);
   color: var(--_selected-item-color);
+  --md-item-supporting-text-color: currentColor;
+  border-radius: 12px;
 
   md-focus-ring,
   md-ripple {

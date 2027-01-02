@@ -1,0 +1,33 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+[part='label'] {
+  align-items: center;
+  block-size: 32px;
+  box-sizing: border-box;
+  color: var(
+    --md-item-supporting-text-color,
+    var(--md-sys-color-on-surface-variant)
+  );
+  display: flex;
+  font: var(--md-sys-typography-label-large);
+  overflow: hidden;
+  padding-inline: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+[part='items'] {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+@media (forced-colors: active) {
+  [part='label'] {
+    color: CanvasText;
+  }
+}
